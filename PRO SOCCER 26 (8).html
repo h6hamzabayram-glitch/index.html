@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>PRO SOCCER 26</title><style>
+        :root {
+            --fm-dark: #1a1a24; --fm-panel: #252535; --fm-primary: #8e44ad;
+            --fm-accent: #00cec9; --fm-text: #dfe6e9; --fm-green: #00b894; --fm-red: #d63031; --fm-gold: #fdcb6e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; touch-action: manipulation; }
+        body { background-color: #0b0b13; color: var(--fm-text); display: flex; justify-content: center; }
+        
+        #app { width: 100%; max-width: 500px; height: 100vh; background-color: var(--fm-dark); display: flex; flex-direction: column; overflow: hidden; position: relative; border-left: 1px solid #333; border-right: 1px solid #333; }
+
+        header { background-color: var(--fm-panel); padding: 15px; border-bottom: 2px solid var(--fm-primary); z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 20px; font-weight: 900; color: white; margin-bottom: 4px; letter-spacing: 1px; }
+        header p { font-size: 11px; color: var(--fm-accent); }
+        .header-actions { display: flex; gap: 5px; flex-direction: column; align-items: flex-end; }
+        .save-btns { display: flex; gap: 5px; margin-bottom: 5px; }
+        .save-btns button { font-size: 10px; padding: 4px 8px; cursor: pointer; border: none; border-radius: 4px; background: #444; color: white; transition: 0.2s;}
+        .save-btns button:hover { background: var(--fm-primary); }
+
+        .screen { flex: 1; overflow-y: auto; padding: 15px; display: none; }
+        .screen.active { display: block; }
+
+        nav { background-color: var(--fm-panel); display: flex; z-index: 10; border-top: 1px solid #333; }
+        nav button { flex: 1; padding: 12px 0; border: none; background: none; font-size: 10px; font-weight: bold; color: #888; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.2s; }
+        nav button.active { color: var(--fm-accent); border-top: 2px solid var(--fm-accent); background-color: rgba(0, 206, 201, 0.05); }
+
+        .card { background: var(--fm-panel); border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.05); }
+        h2 { font-size: 15px; margin-bottom: 12px; color: var(--fm-accent); border-bottom: 1px solid #444; padding-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;}
+        
+        .btn { display: block; width: 100%; padding: 12px; background-color: var(--fm-primary); color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { background-color: #555; color: #888; cursor: not-allowed; opacity: 0.7; }
+        .btn-green { background-color: var(--fm-green); }
+        .btn-red { background-color: var(--fm-red); }
+        .btn-small { padding: 8px; font-size: 12px; width: auto; display: inline-block; margin-top: 0; }
+
+        select, input[type="text"] { width: 100%; padding: 10px; background: #1a1a24; color: white; border: 1px solid #555; border-radius: 5px; font-size: 13px; margin-bottom: 10px; outline: none;}
+
+        table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center;}
+        th, td { padding: 8px 4px; border-bottom: 1px solid #333; }
+        th { color: var(--fm-accent); text-align: center; font-weight: 600; }
+        .text-left { text-align: left; }
+        .cond-box { font-weight: bold; }
+        .starting-xi { background-color: rgba(0, 184, 148, 0.1); border-left: 2px solid var(--fm-green); }
+        tr[draggable="true"] { cursor: grab; }
+        tr[draggable="true"]:active { cursor: grabbing; opacity: 0.8; }
+        
+        #match-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--fm-dark); z-index: 100; display: none; flex-direction: column; padding: 15px; }
+        #match-modal.active { display: flex; }
+        
+        .scoreboard { display: flex; justify-content: space-between; align-items: center; background: #0b0b13; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #333; box-shadow: 0 4px 8px rgba(0,0,0,0.5); flex-wrap: nowrap;}
+        .score { font-size: 34px; font-weight: 900; color: white; font-family: monospace; white-space: nowrap; flex-shrink: 0; padding: 0 10px;}
+        .team-name { font-size: 14px; text-align: center; width: 35%; font-weight: bold; overflow: hidden; text-overflow: ellipsis;}
+        
+        .match-stats-panel { display: flex; justify-content: space-between; background: #0b0b13; padding: 10px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #444; font-size: 12px; font-weight: bold; text-align: center;}
+        .stat-col { flex: 1; }
+        .stat-label { font-size: 10px; color: #888; margin-bottom: 4px; }
+        
+        #commentary { background: #0b0b13; border-radius: 8px; padding: 10px; flex: 1; overflow-y: auto; font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; border: 1px solid #333; margin-bottom:15px;}
+        .log-item { padding: 8px; border-radius: 4px; border-left: 3px solid #666; background: #1a1a24; }
+        .log-goal { border-left-color: var(--fm-green); color: var(--fm-green); font-weight: bold; background: rgba(0, 184, 148, 0.1); font-size: 13px;}
+        .log-highlight { border-left-color: var(--fm-accent); color: var(--fm-accent); font-weight: bold;}
+        .log-foul { border-left-color: var(--fm-red); color: #ff7675; }
+        .log-injury { border-left-color: var(--fm-gold); color: var(--fm-gold); font-weight: bold; }
+        .log-finance { border-left-color: #8e44ad; color: #e056fd; font-style: italic; }
+
+        .sub-panel { background: #1a1a24; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #444; display: none; }
+        
+        .social-post { background: #1a1a24; border-left: 3px solid var(--fm-primary); padding: 12px; border-radius: 4px; margin-bottom: 10px; font-size: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);}
+        .social-post.transfer { border-left-color: var(--fm-gold); }
+        .social-post.alert { border-left-color: var(--fm-red); }
+
+        .budget-display { background: #0b0b13; padding: 12px; border-radius: 5px; text-align: center; margin-bottom: 15px; border: 1px solid var(--fm-gold); color: var(--fm-gold); font-weight: bold; font-size: 16px; letter-spacing: 1px;}
+        
+        .hidden { display: none !important; }
+        
+        .tactic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        
+        #pitch-ui { 
+            background: repeating-linear-gradient(0deg, #1e824c, #1e824c 20%, #2ecc71 20%, #2ecc71 40%); 
+            border: 2px solid #fff; border-radius: 8px; padding: 15px 5px; min-height: 220px; 
+            display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 15px;
+            touch-action: none;
+        }
+        .player-slot { 
+            width: 50px; height: 54px; border-radius: 6px; background: rgba(0,0,0,0.5); 
+            border: 1px dashed rgba(255,255,255,0.7); display:flex; flex-direction:column; 
+            justify-content:center; align-items:center; cursor:pointer; position:relative; transition:0.2s;
+        }
+        .player-slot * { pointer-events: none; } 
+        
+        .player-slot.drag-over { background: rgba(0, 206, 201, 0.7); border: 2px solid var(--fm-accent); transform: scale(1.05); }
+        .active-slot { background: var(--fm-primary); border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.5); cursor:grab;}
+        .slot-rating { font-size: 14px; text-align: center; margin-bottom: 2px;} 
+        .slot-name { font-size: 9px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; padding: 0 2px;}
+        .empty-slot { color: rgba(255,255,255,0.8); font-size: 14px; font-weight:bold; text-align: center; line-height: 1.2;}
+        .empty-slot small { font-size: 9px; color: var(--fm-gold); display: block; margin-bottom: 2px;}
+        .out-of-pos-warn { position:absolute; top:-8px; right:-8px; font-size:14px; background:white; border-radius:50%; box-shadow:0 0 5px black;}
+
+        .form-up { color: var(--fm-green); font-weight: bold; }
+        .form-flat { color: #aaa; }
+        .form-down { color: var(--fm-red); font-weight: bold; }
+        
+        .mrl-high { color: var(--fm-green); }
+        .mrl-mid { color: var(--fm-gold); }
+        .mrl-low { color: var(--fm-red); }
+
+        .profile-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 10px; }
+        .profile-name { font-size: 15px; font-weight: bold; color: var(--fm-accent); }
+        .profile-details { font-size: 11px; color: #aaa; margin-top: 2px;}
+        .profile-stars { color: #444; font-size: 14px; }
+        .profile-stars .filled { color: var(--fm-gold); }
+        .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+        .stat-row { display: flex; justify-content: space-between; background: #0b0b13; padding: 6px 8px; border-radius: 4px; border: 1px solid #333; }
+        .stat-val { font-weight: bold; color: white; }
+
+        /* Yeni Eklenen Stiller */
+        #search-suggestions { position: absolute; width: calc(100% - 30px); background: var(--fm-panel); border: 1px solid #444; border-radius: 4px; max-height: 150px; overflow-y: auto; z-index: 50; display: none; margin-top: -5px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .suggestion-item { padding: 10px; font-size: 12px; border-bottom: 1px solid #333; cursor: pointer; color: white; }
+        .suggestion-item:hover { background: var(--fm-primary); }
+        
+        #match-canvas { width: 100%; height: 160px; background: repeating-linear-gradient(90deg, #1e824c, #1e824c 20px, #2ecc71 20px, #2ecc71 40px); border: 2px solid #fff; border-radius: 8px; margin-bottom: 10px; display: block; }
+           #weekly-results-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--fm-dark); z-index: 105; display: none; flex-direction: column; padding: 15px; overflow-y: auto; }
+#weekly-results-modal.active { display: flex; }
+.result-card { background: #0b0b13; border: 1px solid #333; border-radius: 8px; padding: 10px; margin-bottom: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+.result-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; border-bottom: 1px solid #222; padding-bottom: 5px; margin-bottom: 5px; font-size: 14px; }
+.result-scorers { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
+.scorer-col { width: 48%; line-height: 1.4; }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+
+    <header>
+        <div>
+            <h1>PSC 26</h1>
+            <p>Hafta: <span id="hdr-week">1</span> / 38</p>
+        </div>
+    </header>
+
+    <div id="start-screen" class="screen active">
+        <div class="card">
+            <h2>Menajerlik Profilini Oluştur</h2>
+            <select id="team-select">
+                <option value="Beşiktaş">Beşiktaş</option>
+                <option value="Galatasaray">Galatasaray</option>
+                <option value="Fenerbahçe">Fenerbahçe</option>
+                <option value="Trabzonspor">Trabzonspor</option>
+                <option value="Başakşehir">Başakşehir</option>
+                <option value="Göztepe">Göztepe</option>
+                <option value="Samsunspor">Samsunspor</option>
+                <option value="Çaykur Rizespor">Çaykur Rizespor</option>
+                <option value="Konyaspor">Konyaspor</option>
+                <option value="Alanyaspor">Alanyaspor</option>
+            </select>
+            <button class="btn btn-green" onclick="startGame()">Sözleşmeyi İmzala ✍️</button>
+            <button class="btn" style="background-color: #444; margin-top: 10px;" onclick="loadGame()">Kariyer Yükle 📂</button>
+        </div>
+    </div>
+
+    <div id="home-screen" class="screen">
+        <div class="card" style="text-align: center; border-bottom: 2px solid var(--fm-primary);">
+            <h2 style="border:none; margin-bottom: 5px;">HOŞ GELDİN</h2>
+            <span id="home-team-name" style="font-size: 20px; font-weight: bold; color: var(--fm-accent);">TAKIM ADI</span>
+        </div>
+
+        <div class="card">
+            <h2>Fikstür</h2>
+            <div id="match-status-text" style="text-align: center; margin-bottom: 10px; font-size: 15px; padding: 15px; background:#1a1a24; border-radius:8px; border: 1px solid #333;">
+                <span id="next-home" style="font-weight: bold;">Ev</span> 
+                <strong style="color:var(--fm-accent); margin:0 15px;">VS</strong> 
+                <span id="next-away" style="font-weight: bold;">Deplasman</span>
+            </div>
+            <p style="text-align:center; font-size:11px; color:#888; margin-top:10px;">Kadronu ve taktiğini ayarladıysan maça çık.</p>
+            
+            <button id="btn-play-week" class="btn btn-green" style="font-size: 18px; padding: 18px; margin-top: 15px; box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4); text-transform: uppercase; letter-spacing: 1px;" onclick="handleWeekAction()">Sahaya Çık ⚽</button>
+        </div>
+
+        <div class="card">
+            <h2>Kulüp Tesisleri & Sponsor</h2>
+            <p style="font-size: 12px; margin-bottom: 8px;">Tesis Seviyesi: <strong id="fac-level" style="color:var(--fm-gold); font-size: 14px;">1</strong> <br><small style="color:#aaa;">(Yorgunluk atma hızını ve sponsor gelirini artırır.)</small></p>
+            <button id="btn-upgrade-fac" class="btn btn-small" style="background:var(--fm-primary); width: 100%;" onclick="upgradeFacilities()">Tesisleri Geliştir (Maliyet: <span id="fac-cost">5.0Mn €</span>)</button>
+        </div>
+    </div>
+
+    <div id="squad-screen" class="screen">
+        <div class="card">
+            <h2>Taktik Tahtası</h2>
+            <div class="tactic-grid">
+                <div>
+                    <label style="font-size:10px; color:#888;">Diziliş</label>
+                    <select id="formation-select" onchange="autoPick11()" style="margin-bottom:0;">
+                        <option value="4-4-2">4-4-2</option>
+                        <option value="4-3-3">4-3-3</option>
+                        <option value="3-5-2">3-5-2</option>
+                        <option value="4-2-3-1">4-2-3-1</option>
+                        <option value="3-2-3-2">3-2-3-2 </option>
+
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:10px; color:#888;">Mantalite</label>
+                    <select id="mentality-select" onchange="updateMentality()" style="margin-bottom:0;">
+                        <option value="attacking">Hücum Ağırlıklı</option>
+                        <option value="balanced" selected>Dengeli</option>
+                        <option value="defensive">Savunma Ağırlıklı</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="pitch-ui"></div>
+
+            <div style="display:flex; gap:10px; margin-bottom: 15px;">
+                <button class="btn btn-green" onclick="assistantPick11()" style="margin:0;">Asistan: 11 Kur</button>
+                <button class="btn btn-red" onclick="clearSquad()" style="margin:0;">Kadroyu Temizle</button>
+            </div>
+            
+            <p style="font-size:11px; color:#aaa; margin-bottom:5px;">Oyuncuları listeden tutup sahadaki boşluklara veya oyuncuların üstüne sürükleyebilirsin.</p>
+            <div style="overflow-x: auto; border: 1px solid #444; border-radius:4px;" ondragover="allowDrop(event)" ondrop="dropToBench(event)">
+                <table style="min-width: 400px;">
+                    <thead>
+                        <tr><th>11</th><th>No</th><th class="text-left">İsim</th><th>Yaş</th><th>Mevki</th><th>Kond</th><th>MRL</th></tr>
+                    </thead>
+
+                    <tbody id="squad-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="transfer-screen" class="screen">
+        <div id="transfer-status" style="text-align:center; padding:10px; background:var(--fm-red); color:white; font-weight:bold; margin-bottom:10px; border-radius:5px; display:none;">
+            🔒 Transfer Dönemi Kapalı! (1-3 ve 18-21. Haftalar Arası Açık)
+        </div>
+        <div class="budget-display">
+            💰 Kasa: <span id="team-budget">0 €</span>
+        </div>
+        
+        <div class="card">
+            <h2>Gözlemci Ağı (Oyuncu Al)</h2>
+            <div style="display:flex; gap:5px; margin-bottom:10px;">
+                <input type="text" id="transfer-search" placeholder="İsim ile oyuncu ara..." onkeyup="renderTransferMarket()" style="margin-bottom:0;">
+                <select id="transfer-filter" onchange="renderTransferMarket()" style="margin-bottom:0; width:60%;">
+                    <option value="all">Tüm Mevkiler</option>
+                    <option value="kaleci">Kaleci</option>
+                    <option value="defans">Defans / Bek</option>
+                    <option value="orta">Orta Saha / Kanat</option>
+                    <option value="forvet">Forvet</option>
+                </select>
+            </div>
+            
+            <div style="max-height: 220px; overflow-y: auto; border: 1px solid #333; border-radius:4px;">
+                <table style="margin-bottom: 0;">
+                    <thead>
+                        <tr><th class="text-left">İsim (Takım)</th><th>Fiyat</th><th>İşlem</th></tr>
+                    </thead>
+                    <tbody id="market-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Kulüpten Gönder (Oyuncu Sat)</h2>
+            <div style="max-height: 200px; overflow-y: auto; border: 1px solid #333; border-radius:4px;">
+                <table>
+                    <thead>
+                        <tr><th class="text-left">İsim</th><th>Mevki</th><th>İşlem</th></tr>
+                    </thead>
+                    <tbody id="sell-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="league-screen" class="screen">
+        <div class="card">
+            <h2>Trendyol Süper Lig Puan Durumu</h2>
+            <table>
+                <thead>
+                    <tr><th class="text-left">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>
+                </thead>
+                <tbody id="league-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="social-screen" class="screen">
+        <div class="card">
+            <h2>Kulüp & Oyuncu Arama</h2>
+            <div style="position: relative;">
+                <input type="text" id="player-search-input" placeholder="Kulüp veya oyuncu adı yazın..." oninput="handleSmartSearch()" style="margin-bottom: 10px; width: 100%;">
+                <div id="search-suggestions"></div>
+            </div>
+            
+            <button id="btn-search-back" class="btn btn-small hidden" style="margin-bottom: 10px; background-color: #444;" onclick="closeProfileResult()">⬅️ Geri Dön</button>
+            <div id="player-profile-result" style="display: none; background: #1a1a24; padding: 15px; border-radius: 8px; border: 1px solid #444; max-height: 300px; overflow-y: auto;">
+            </div>
+        </div>
+
+        <div class="card" id="social-feed-card">
+            <h2>Gelen Kutusu & Haberler</h2>
+            <div id="social-feed">
+                <div class="social-post">Yönetim Kurulu: Hoş geldin! Sana inanıyoruz. Kulübü başarıya taşımanı bekliyoruz.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-screen" class="screen">
+        <div class="card">
+            <h2>Oyun Ayarları</h2>
+            <button class="btn btn-green" onclick="saveGame()">💾 Oyunu Kaydet</button>
+            <button class="btn" style="background-color: #444; margin-top: 10px;" onclick="loadGame()">📂 Oyunu Yükle</button>
+        </div>
+        <div class="card">
+            <h2>Menajerlik Profili</h2>
+            <p style="margin-bottom: 15px;"><strong>Yönetilen Takım:</strong> <span id="settings-team-name" style="color: var(--fm-accent); font-weight: bold;">-</span></p>
+            <button class="btn btn-red" onclick="location.reload()">🚪 Ana Menüye Dön (Çıkış)</button>
+        </div>
+    </div>
+
+    <div id="match-modal">
+        <h2 style="text-align:center; color:white; border:none; margin-bottom:5px;">Canlı Maç Motoru</h2>
+        <div class="scoreboard">
+            <div class="team-name" id="match-home-name" style="color: #3498db;">Ev Sahibi</div>
+            <div class="score"><span id="score-home">0</span> - <span id="score-away">0</span></div>
+            <div class="team-name" id="match-away-name" style="color: #e74c3c;">Deplasman</div>
+        </div>
+        
+        <canvas id="match-canvas" width="400" height="160"></canvas>
+
+        <div class="match-stats-panel">
+            <div class="stat-col">
+                <div class="stat-label">Şut</div>
+                <div id="stat-home-shots" style="color:var(--fm-accent);">0</div>
+            </div>
+            <div class="stat-col">
+                <div class="stat-label">Topla Oynama</div>
+                <div style="color:white;"><span id="stat-home-pos">50</span>% - <span id="stat-away-pos">50</span>%</div>
+            </div>
+            <div class="stat-col">
+                <div class="stat-label">Şut</div>
+                <div id="stat-away-shots" style="color:var(--fm-accent);">0</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 10px; font-weight: bold; color: var(--fm-gold); font-size: 18px;">
+            ⏱️ <span id="match-minute">0</span>'
+        </div>
+        
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <button id="btn-start-whistle" class="btn" style="margin:0;" onclick="startMatchEngine()">Maça Başla ⚽</button>
+            <button id="btn-sub" class="btn hidden" style="margin:0; background-color:var(--fm-gold); color:black;" onclick="toggleSubPanel()">Taktik/Değişiklik ⏸️</button>
+            <button id="btn-finish-match" class="btn btn-green hidden" style="margin:0;" onclick="closeMatchModal()">Soyunma Odasına Dön</button>
+        </div>
+
+        <div id="sub-panel" class="sub-panel">
+            <h3 style="font-size:12px; margin-bottom:5px; color:#fff;" id="sub-title">Taktiksel Müdahale</h3>
+            <select id="sub-out"><option value="">Çıkan Oyuncu Seç</option></select>
+            <select id="sub-in"><option value="">Giren Oyuncu Seç</option></select>
+            <div style="display:flex; gap:5px;">
+                <button class="btn btn-small btn-green" style="flex:1;" onclick="makeSubstitution()">Değiştir</button>
+                <button id="btn-continue-match" class="btn btn-small btn-red" style="flex:1;" onclick="resumeMatch()">Kapat ve Maça Dön</button>
+            </div>
+        </div>
+        
+        <div id="commentary">
+            <div class="log-item">Takımlar sahaya çıkıyor. Muazzam bir atmosfer var!</div>
+        </div>
+    </div>
+
+    <nav id="main-nav" class="hidden">
+        <button id="nav-home" class="active" onclick="switchTab('home')">🏠<br>Ana</button>
+        <button id="nav-squad" onclick="switchTab('squad')">📋<br>Kadro</button>
+        <button id="nav-transfer" onclick="switchTab('transfer')">🛒<br>Transfer</button>
+        <button id="nav-league" onclick="switchTab('league')">🏆<br>Lig</button>
+        <button id="nav-social" onclick="switchTab('social')">📱<br>Haberler</button>
+        <button id="nav-settings" onclick="switchTab('settings')">⚙️<br>Ayarlar</button>
+    </nav>
+            <div id="weekly-results-modal">
+            <h2 style="text-align:center; color:white; border:none; margin-bottom:15px; border-bottom: 2px solid var(--fm-primary); padding-bottom: 10px;">Haftanın Sonuçları</h2>
+            <div id="weekly-results-content"></div>
+            <button class="btn btn-green" style="margin-top: 15px; flex-shrink: 0;" onclick="closeWeeklyResults()">Devam Et (Sonraki Hafta) ⏩</button>
+        </div>
+</div>
+<script>
+    const rawData = {
+        "Trendyol Süperlig" : {
+        "Galatasaray (30Mn/80Mn)": "Uğurcan Çakır/29/1/Kaleci/15Mn/137/147|Günay Güvenç/34/19/Kaleci/300B/106/108|Wilfried Singo/25/90/Stoper,Sağ bek/25Mn/135/145|Davinson Sanchez/29/6/Defans/18Mn/134/140|Abdülkerim Bardakcı/31/42/Defans/6.50Mn/130/134|İsmail Jakobs/26/4/Sol bek/8Mn/132/142|Eren Elmalı/25/17/Sol bek/5Mn/129/134|Sacha Boey/25/93/Sag bek/15Mn/133/143|Rolland Sallai/28/7/Sag bek,sag kanat/12Mn/133/140|Lucas Torreira/30/34/On libero/12Mn/131/133|Mario Lemina/32/99/On libero/5Mn/129/131|Kaan Ayhan/31/23/on libero/2Mn/123/125|Gabriel Sara/26/8/merkez orta saha/22Mn/137/147|Renato Nhaga/19/74/merkez orta saha/6Mn/129/140|İlkay Gündoğan/35/20/merkez orta saha/2.50Mn/130/132|Baris Alper Yilmaz/25/53/Sol kanat,forvet/26Mn/137/142|Noa Lang/26/77/sol kanat/25Mn/136/140|Ahmed Kutucu/26/21/Forvet/3.50Mn/124/128|Leroy Sane/30/10/Sag kanat/22Mn/135/137|Yunus Akgün/25/11/Sağ kanat/18Mn/133/138|Yaser Asprilla/22/22/Sağ kanat/14mn/128/138|Can Armando Güner/18/27/Sağ kanat/500b/110/145|Victor Osimhen/27/45/Forvet/75Mn/145/149|Mauro Icardi/33/9/Forvet/5Mn/129/131",
+        "Beşiktaş (20Mn/55Mn)": "Ersin Destanoğlu/25/30/Kaleci/2Mn/126/131|Devis Vasquez/27/32/Kaleci/1.50Mn/119/128|Emmanuel Agbadou/28/12/Defans/18Mn/134/137|Tiago Djalo/25/35/Defans/7Mn/131/134|Emirhan Topçu/25/53/Defans/6Mn/130/136|Felix Uduokhai/28/14/Defans/4Mn/131/136|Yasin Özcan/19/58/defans,sol bek/5mn/127/137|Rıdvan Yılmaz/24/33/Sol bek/4mn/129/136|Amir Murillo/30/62/Sağ bek/8mn/133/136|Taylan Bulut/20/22/Sağ Bek/5mn/127/141|Gökhan Sazdağı/31/25/Sag bek/1.50Mn/119/121|Kristjan Asllani/24/23/on libero/13mn/132/137|Wilfred Ndidi/29/4/on libero/10mn/133/135|Kartal Kayra Yılmaz/25/17/on libero/2.5mn/125/132|Orkun Kökçü/25/10/merkez orta saha/25Mn/137/145|Salih Uçan/32/8/merkez orta saha/1mn/115/117|Junior Olaitan/23/15/merkez orta saha/5mn/130/137|El Bilal Toure/24/19/sol kanat,forvet/15mn/134/141|Jota Silva/26/26/sol kanat/12mn/130/134|Vaclav Cerny/28/18/sag kanat/8mn/133/136|Cengiz Ünder/28/11/sag kanat/6mn/130/134|Milot Rashica/29/7/sag kanat/4mn/124/127|Hyeon-gyu Oh/24/9/Forvet/15mn/135/142|Mustafa Hekimoğlu/18/91/Forvet/5mn/123/140",
+        "Fenerbahçe (25Mn/60Mn)": "Ederson/32/31/Kaleci/13mn/131/133|Tarık Çetin/29/13/Kaleci/600B/109/111|Mert Günok/37/34/Kaleci/500B/108/110|Jayden Oosterwolde/24/24/Defans,sag bek/18Mn/135/142|Milan Skriniar/31/37/Defans/11Mn/134/136|Yiğit Efe Demir/21/14/defans/5mn/124/140|Çağlar Söyüncü/29/4/defans/4.50mn/123/125|Archie Brown/23/3/sol bek/9mn/130/136|Levent Mercan/25/22/sol bek/5mn/130/135|Mert Müldür/26/18/sag bek/7mn/130/135|Nelson Semedo/32/27/sag bek/7mn/130/134|Edson Alvarez/28/11/on libero/18mn/135/138|İsmail Yüksek/27/5/merkez orta saha/15mn/133/137|N'golo Kante/34/17/on libero/4.50mn/130/132|Matteo Guendouzi/26/6/on libero/28mn/136/138|Fred/33/7/merkez orta saha/6mn/126/128|Abdou Aziz Fall/19/60/merkez orta saha/100b/100/143|Marco Asensio/30/21/merkez orta saha/15mn/135/137|Kerem Aktürkoğlu/27/9/sol kanat/22mn/135/139|Oğuz Aydın/25/70/sol kanat/8mn/129/135|Dorgeles Nene/23/45/sag kanat/18mn/134/144|Anthony Musaba/25/20/sag kanat/6mn/131/137|Sidiki Cherif/19/26/forvet/18mn/132/148|Talisca/32/94/forvet/8mn/134/136",
+        "Trabzonspor (17Mn/47mn)": "Andre Onana/29/24/Kaleci/12mn/132/135|Arseniy Batagov/24/44/defans/11mn/133/140|Chibuike Nwaiwu/22/27/defans/7mn/130/137|Stefan Savic/35/15/defans/500b/106/108|Mathias Lovik/22/14/sol bek/4mn/123/133|Mustafa Eskihellaç/28/19/sol bek/3.50mn/122/125|Wagner Pina/23/20/sag bek/8mn/132/138|Okay Yokuşlu/32/5/on libero/1.50mn/113/115|Christ Inao Oulai/19/42/on libero/17mn/135/150|Tim Jabol Forcarelli/26/26/merkez orta saha/6mn/129/133|Benjamin Bouchouari/24/8/merkez orta saha/5mn/128/135|Ozan Tufan/30/11/merkez orta saha/1.50mn/120/122|Ernest Muci/25/10/merkez orta saha/11mn/135/142|Anthony Nwakaeme/36/9/sol kanat/200b/103/105|Oleksandr Zubkov/29/22/sag kanat/7mn/130/133|Edin Visca/36/7/sag kanat/300b/102/104|Felipe Augusto/22/99/forvet/10mn/133/138|Paul Onuachu/31/30/forvet/6mn/134/136|Umut Nayir/32/18/forvet/700b/108/110",
+        "Başakşehir (10Mn/5Mn)":"Muhammed Şengezer/29/16/Kaleci/2.50mn/124/126|Doğan Alemdar/23/80/Kaleci/1.50mn/120/129|Jerome Opoku/27/3/Defans/5mn/127/131|Leo Duarte/29/5/Defans/2.50mn/122/125|Hamza Güreler/19/15/Defans/2mn/121/132|Ousseynou Ba/30/27/Defans/1.50mn/117/119|Christopher Operi/28/21/Sol bek/4mn/124/127|Kazımcan Karataş/23/88/Sol bek/2mn/122/127|Festy Ebosele/23/36/Sağ bek/3.50mn/123/129|Onur Bulut/31/6/Sağ Bek/700B/108/110|Ömer Ali Şahiner/34/42/Sağ Bek/250b/103/105|Jakub Kaluzinski/23/18/Ön libero/3.50mn/124/129|Berat Özdemir/27/2/Ön Libero/3mn/123/126|Onur Ergün/33/4/Ön Libero/200B/102/104|Olivier Kemen/29/8/Merkez Orta Saha/2.50mn/121/123|Miguel Crespo/29/13/Merkez Orta Saha/2.50mn/122/125|Umut Güneş/26/20/Merkez Orta Saha/2.50mn/122/126|Amine Harit/28/25/Sol Kanat/5mn/125/128|Ivan Brnic/24/77/Sol Kanat/2mn/121/127|Berkay Aslan/19/45/Sol Kanat/400B/109/130|Abbosbek Fayzullaev/22/11/Sağ Kanat/7mn/127/134|Yusuf Sarı/27/7/Sağ Kanat/3.50mn/123/126|Eldor Shomurodov/23/91/Forvet/7mn/128/136|Bertuğ Yıldırım/23/91/Forvet/4mn/124/130|Davie Selke/31/9/Forvet/3mn/123/125|Nuno Da Costa/35/10/Forvet/500B/110/112",
+        "Göztepe (12mn/10Mn)" :"Mateusz Lis/29/1/Kaleci/2.50mn/123/126|Ekrem Kılıçarslan/28/17/Kaleci/250b/104/107|Şamil Öztürk/20/33/Kaleci/100b/101/125|Taha Altıkardeş/22/4/Defans/5mn/125/130|Malcom Bokele/26/26/Defans/4.50mn/125/128|Furkan Bayır/26/23/Defans/1.20mn/119/123|Heliton/30/5/Defans/1mn/115/117|Allan Godoi/32/3/Defans/100b/100/102|Ege Yıldırım/18/45/Defans/50b/98/130|Anthony Dennis/21/30/Ön libero/8mn/128/136|Novatus Miroshi/23/20/Ön libero/3.50mn/123/129|Musah Mohammed/24/6/Ön libero/900b/113/122|Arda Okan Kurtulan/23/2/Merkez Orta saha/5mn/125/131|Ogün Bayrak/27/77/merkez orta saha/800b/113/116|Uğur Kaan Yıldız/23/22/merkez orta saha/700b/113/123|Amin Cherni/24/15/Merkez orta saha/2.50mn/122/128|İsmail Köybaşı/36/12/merkez orta saha/50b/95/97|Filip Krastev/24/10/merkez orta saha/3.50mn/124/129|Alexis Antunes/25/8/merkez orta saha/1.50mn/119/124|Efkan Bekiroğlu/30/11/merkez orta saha/1.20mn/118/120|Janderson/26/39/Forvet/4.50mn/124/129|Juan/24/9/Forvet/8mn/128/136|Guilherme Luiz/20/14/Forvet/1.50mn/118/129|Jeh/26/19/Forvet/700b/107/112",
+        "Samsunspor (10mn/23Mn)" :"Okan Kocuk/30/1/Kaleci/2.20mn/122/124|İrfan Can Eğribayat/27/71/Kaleci/1.50mn/120/123|Rick van Drongelen/27/4/Defans/4mn/124/127|Toni Borevkovic/28/24/Defans/2.50mn/122/125|Lubomir Satka/30/37/Defans/1.80mn/120/122|Bedirhan Çetin/19/96/Defans/150b/102/125|Ali Badra Diabate/19/15/Defans/100b/100/134|Logi Tomasson/25/17/Sol bek/2.50mn/122/126|Soner Gönül/28/28/Sol bek/600b/108/111|Enes Albak/20/23/Sol bek/150b/101/121|Joe Mendes/23/2/Sağ bek/2.50mn/122/128|Zeki Yavru/34/18/Sağ bek/300b/103/105|Antoine Makoumbou/27/29/Ön libero/4mn/124/127|Yunus Emre Çift/22/55/Ön libero/600b/105/114|Olivier Ntcham/30/10/Merkez Orta Saha/2.80mn/123/125|Celil Yüksel/28/5/Merkez Orta Saha/800b/107/111|Yalçın Kayan/27/20/Merkez Orta Saha/700b/106/110|Carlo Holse/26/21/Merkez Orta Saha/6mn/126/130|Afonso Sousa/25/77/Merkez Orta Saha/3.50mn/123/128|Jaures Assoumou/23/47/Sol Kanat/2mn/122/126|Emre Kılınç/31/11/Sol Kanat/1.20mn/119/121|Tahsin Bülbül/19/16/Sol Kanat/200b/102/125|Elayis Tavsan/24/7/Sağ Kanat/1.50mn/120/125|Tanguy Coulibaly/25/70/Sağ Kanat/1.20mn/119/123|Cherif Ndiaye/30/19/Forvet/5mn/126/128|Marius Mouandilmadji/28/9/Forvet/4.50mn/125/128|Ebrima Ceesay/19/99/Forvet/50b/95/135",
+        "Çaykur Rizespor (7mn/10Mn)" : "Yahia Fofana/25/75/Kaleci/5mn/125/129|Erdem Canpolat/24/1/Kaleci/500b/105/112|Efe Doğan/21/35/Kaleci/150b/101/111|Attila Mocsi/25/4/Defans/2mn/122/127|Modibo Sagnan/26/27/Defans/2mn/122/125|Khusniddin Alikulov/26/2/Defans/1.50mn/120/125|Samet Akaydın/32/3/Defans/1.20mn/122/124|Emir Ortakaya/21/65/Defans/700b/107/121|Mithat Pala/25/54/Sol bek/1.80mn/122/126|Casper Hojer/31/5/Sol bek/1.20mn/120/122|Taha Şahin/25/37/Sağ bek/3mn/123/127|Furkan Orak/24/70/Sağ bek/250b/102/112|Giannis Papanikolaou/27/6/Ön libero/1.50mn/122/126|Taylan Antalyalı/31/14/Ön libero/800b/108/110|Qazim Laci/30/20/Merkez orta saha/2.80mn/123/125|İbrahim Olawoyin/28/10/Merkez orta saha/2.20mn/122/125|Muhamed Buljubasic/21/18/Merkez orta saha/1.80mn/122|130|Valentin Mihaila/26/7/Sol kanat/2.80mn/123/127|Altin Zeqiri/25/77/Sol kanat/1.20mn/120/124|Emrecan Bulut/23/99/Sol kanat/600b/106/115|Adedire Mebude/21/17/Sağ kanat/1.20mn/120/130|Loide Augusto/26/50/Sağ kanat/1mn/119/123|Frantzdy Pierrot/30/19/Forvet/2.50mn/122/124|Ali Sowe/31/9/Forvet/1.50mn/120/122|Halil Dervişoğlu/26/11/Forvet/800b/108/114",
+        "Konyaspor (6mn/31mn)" : "Deniz Ertaş/21/1/Kaleci/3.50mn/123/133|Bahadır Güngördü/30/13/Kaleci/600b/106/108|Adamo Nagalo/23/39/Defans/2.50mn/122/129|Riechedly Bazoer/29/20/Defans/2.20mn/122/125|Adil Demirbağ/28/4/Defans/2mn/122/125|Rayyan Baniya/27/22/Defans/1.50mn/121/124|Uğurcan Yazğılı/26/5/Defans/1.20mn/119/125|Arif Boşluk/22/24/Sol bek/800b/108/118|Yasir Surbaşı/30/3/Sol bek/100b/100/102|Yhoan Andzouana/29/23/Sağ bek/800b/108/111|Jin-ho Jo/22/21/Ön libero/800b/108/120|Marko Jevtovic/32/16/Ön libero/500b/105/107|Ufuk Akyol/28/19/Ön libero/500b/105/108|Berkan Kutlu/28/18/Merkez orta saha/2mn/122/125|Melih İbrahimoğlu/25/77/Merkez orta saha/1.80mn/121/126|Morten Bjorlo/30/42/Merkez orta saha/900b/109/111|Esat Buğa/19/30/Merkez orta saha/50b/95/135|Enis Bardhi/30/10/Merkez orta saha/2.50mn/122/124|Kazeem Olaigbe/23/70/Sol kanat/4mn/124/132|Diogo Gonçalves/29/17/Sol kanat/2.80mn/123/126|Sander Svendsen/28/32/Sol kanat/700b/107/111|Tunahan Taşçı/23/7/Sağ kanat/700b/107/117|Deniz Türüç/33/9/Sağ kanat/600b/106/108|Marius Ştefanescu/27/11/Sağ kanat/700b/107/111|Jackson Muleka/26/40/Forvet/2.50mn/122/127|Blaz Kramer/29/99/Forvet/900b/109/111",
+        "Alanyaspor (6mn/19mn)" : "Paulo Victor/39/48/Kaleci/50b/95/96|Ümit Akdağ/22/50/Defans/4mn/124/133|Nuno Lima/25/3/Defans/1.50mn/121/126|Fatih Aksoy/28/20/Defans/1.20mn/120/124|Fidan Aliti/32/5/Defans/900b/109/111|Bruno Viana/31/30/Defans/600b/106/108|Batuhan Yavuz/20/2/Defans,Sağ bek/50b/95/125|Maestro/22/58/Ön libero/7mn/127/137|Gaius Makouta/28/42/Ön libero/2mn/122/125|Nicolas Janvier/27/17/Merkez orta saha/700b/107/110|İzzet Çelik/21/6/Merkez orta saha/300b/103/124|Buluthan Bulut/23/25/Merkez orta saha/50b/95/115|Florent Hadergjonaj/31/94/Merkez orta saha/1.50mn/120/122|Enes Keskin/24/8/Merkez orta saha/400b/104/114|Ruan/20/11/Merkez orta saha/2mn/122/130|Baran Moğultay/21/18/Merkez orta saha/250b/102/122|Maeshack Elia/28/12/Merkez orta saha/2mn/122/125|İanis Hagi/27/14/Merkez orta saha/1.80mn/119/124|İbrahim Kaya/25/27/Merkez orta saha/1mn/118/124|Ui-jo Hwang/33/16/Merkez orta saha/500b/105/106|Efecan Karaca/36/7/Merkez orta saha/100b/100/101|Yusuf Can Karademir/18/38/Merkez orta saha/50b/95/125|Steve Mounie/31/9/Forvet/1.80mn/120/122|Güven Yalçın/27/10/Forvet,Merkez orta saha/1mn/119/123"
+        }
+    };
+
+        let teamsDB = {}; let league = {}; let leaguesDB = {}; let myTeamKey = ""; let currentWeek = 1;
+    let matchInterval; let fixture = []; let currentMatchObj = null; let isBayWeek = false;
+    
+    let matchState = {       injuryPending: false 
+    };
+
+    let touchDraggedPlayerName = null;
+
+    // 2D Match Engine Değişkenleri
+    let canvas2d, ctx2d;
+    let pitchPlayers = [];
+    let pitchBall = { x: 200, y: 80, tx: 200, ty: 80 };
+    let animationFrameId = null;
+
+let globalLiveScorers = { h: [], a: [] };
+
+let weeklyResultsHTML = "";
+
+    const FORMATIONS = {
+    "4-4-2": { kaleci:1, defans: 4, os: 4, forvet: 2 },
+    "3-5-2": { kaleci:1, defans: 3, os: 5, forvet: 2 },
+    "4-3-3": { kaleci:1, defans: 4, os: 3, forvet: 3 },
+    "4-2-3-1":{ kaleci:1, defans: 4, dos: 2, os: 3, forvet: 1},
+    "3-2-3-2": { kaleci:1, defans: 3, dos: 2, os: 3, forvet: 2 }
+};
+
+    const facilityCosts = [0, 5000000, 12000000, 25000000, 50000000];
+
+    function handleTouchStart(ev) {
+        let el = ev.currentTarget;
+        if(el.dataset.name) {
+            touchDraggedPlayerName = el.dataset.name; el.style.opacity = '0.5';
+        }
+    }
+    function handleTouchEnd(ev) {
+        let el = ev.currentTarget; el.style.opacity = '1';
+        if(!touchDraggedPlayerName) return;
+        let touch = ev.changedTouches[0]; let targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+        if(targetEl) {
+            let dropZone = targetEl.closest('.player-slot');
+            if(dropZone) {
+                let role = dropZone.dataset.role; let idx =parseInt(dropZone.dataset.idx);
+                executeDrop(touchDraggedPlayerName, role, idx);
+            } else if (targetEl.closest('table')) { executeDropToBench(touchDraggedPlayerName); }
+        }
+        touchDraggedPlayerName = null;
+    }
+
+    function parseValue(valStr) {
+        valStr = valStr.toUpperCase();
+        if(valStr.includes('MN')) return parseFloat(valStr) * 1000000;
+        if(valStr.includes('B')) return parseFloat(valStr) * 1000;
+        return parseFloat(valStr) || 0;
+    }
+    function formatValue(num) {
+        if(num >= 1000000) return (num/1000000).toFixed(1) + "Mn €";
+        if(num >= 1000) return (num/1000).toFixed(0) + "B €";
+        return num + " €";
+    }
+
+        function saveGame() {
+        const saveData = { teamsDB, league, myTeamKey, currentWeek, fixture };
+        localStorage.setItem('psc26_save_fm', JSON.stringify(saveData)); 
+        alert("Oyun başarıyla kaydedildi!");
+    }
+
+    function autoSaveGame() {
+        const saveData = { teamsDB, league, myTeamKey, currentWeek, fixture };
+        localStorage.setItem('psc26_save_fm', JSON.stringify(saveData));
+        console.log("Auto-Save: Kariyer başarıyla kaydedildi.");
+    }
+
+        function loadGame() {
+        const saveDataStr = localStorage.getItem('psc26_save_fm');
+        if(!saveDataStr) { alert("Kayıtlı oyun bulunamadı!"); return; }
+        const saveData = JSON.parse(saveDataStr);
+        teamsDB = saveData.teamsDB; league = saveData.league; myTeamKey = saveData.myTeamKey; 
+        currentWeek = saveData.currentWeek; fixture = saveData.fixture;
+
+        document.getElementById('main-nav').classList.remove('hidden'); 
+        switchTab('home'); 
+        if(document.getElementById('home-team-name')) document.getElementById('home-team-name').innerText = myTeamKey;
+        if(document.getElementById('settings-team-name')) document.getElementById('settings-team-name').innerText = myTeamKey;
+        
+        document.getElementById('formation-select').value = teamsDB[myTeamKey].formation;
+        document.getElementById('mentality-select').value = teamsDB[myTeamKey].mentality;
+        
+        updateFacilityUI(); setupNextWeek(); updateLeagueTable(); loadSquad();
+        alert("Oyun başarıyla yüklendi!");
+    }
+
+    function findBestFormationAndPick(teamKey) {
+        let bestFormation = "4-4-2";
+        let bestPower = -1;
+        for (let formKey in FORMATIONS) {
+            autoPickTeam(teamKey, formKey);
+            let power = calculateTeamPower(teamKey);
+            if (power > bestPower) {
+                bestPower = power;
+                bestFormation = formKey;
+            }
+        }
+        autoPickTeam(teamKey, bestFormation);
+        teamsDB[teamKey].formation = bestFormation;
+        if(teamKey === myTeamKey) {
+            let fs = document.getElementById('formation-select');
+            if(fs) fs.value = bestFormation;
+        }
+        return bestFormation;
+    }
+
+        function initGameData() {
+        for (let leagueName in rawData) {
+            leaguesDB[leagueName] = { name: leagueName, teams: [] };
+            let l_teams = rawData[leagueName];
+            
+            for (let teamKeyRaw in l_teams) {
+                if (!l_teams[teamKeyRaw]) continue;
+                                let tName = teamKeyRaw; let tBudget = 25000000; let tDebt = 0; 
+                if(teamKeyRaw.includes('(')) {
+                    let parts = teamKeyRaw.split('('); tName = parts[0].trim();
+                    let moneyParts = parts[1].replace(')', '').split('/'); // 30Mn/50Mn ayrıştırması
+                    tBudget = parseValue(moneyParts[0].trim());
+                    if(moneyParts.length > 1) {
+                        tDebt = parseValue(moneyParts[1].trim()); // İkinci parametre (sağdaki) borç olarak işlenir
+                    }
+                }
+                
+                leaguesDB[leagueName].teams.push(tName); 
+                
+                teamsDB[tName] = { 
+                    name: tName, league: leagueName, players: [], activePower: 0, formation: "4-4-2", mentality: "balanced", budget: tBudget, debt: tDebt, facilityLevel: 1 
+                };
+
+                league[tName] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+                
+                let playersArray = l_teams[teamKeyRaw].split('|');
+                playersArray.forEach(playerStr => {
+                    let parts = playerStr.split('/');
+                    if (parts.length >= 6) {
+                        teamsDB[tName].players.push({
+                            name: parts[0], age: parseInt(parts[1]), 
+                            number: parseInt(parts[2]), 
+                            pos: parts[3].toLowerCase(),
+                            valNum: parseValue(parts[4]), rating: parseInt(parts[5]), potential: parseInt(parts[6]) || 140,
+                            isStarting: false, condition: 100, form: 5, formArrow: 'flat', morale: 100,
+                            apps: 0, goals: 0, assists: 0, motm: 0, cleanSheets: 0, // Yeni İstatistikler eklendi
+                            isInjured: false, injuryWeeks: 0, hasRedCard: false, yellowCards: 0, currentSlot: null, slotIndex: null, outOfPosition: false
+                        });
+                    }
+                });
+
+                findBestFormationAndPick(tName);
+             }
+           }
+         }
+    function generateFixture(teams, totalWeeks) {
+        let schedule = []; let t = [...teams];
+        if (t.length % 2 !== 0) t.push('BAY');
+        let numRounds = t.length - 1; let matchesPerRound = t.length / 2; let baseFixture = [];
+
+        for (let round = 0; round < numRounds; round++) {
+            let roundMatches = [];
+            for (let match = 0; match < matchesPerRound; match++) {
+                let home = t[match]; let away = t[t.length - 1 - match];
+                if (home !== 'BAY' && away !== 'BAY') roundMatches.push({ h: home, a: away });
+            }
+            baseFixture.push(roundMatches); t.splice(1, 0, t.pop()); 
+        }
+        for (let i = 0; i < totalWeeks; i++) schedule.push(baseFixture[i % baseFixture.length]);
+        return schedule;
+    }
+
+    function checkOutOfPosition(team) { 
+        let formKey = team.formation; let reqs = FORMATIONS[formKey];
+        team.players.forEach(p => {
+            if(!p.isStarting) { p.outOfPosition = false; return; }
+            p.outOfPosition = false; let pPos = p.pos.toLowerCase(); let slot = p.currentSlot; let idx = p.slotIndex;
+            if (slot === 'kaleci' && !pPos.includes('kaleci')) p.outOfPosition = true;
+            if (slot === 'defans') {
+                if (reqs.defans === 4) {
+                    if (idx === 0 && !pPos.includes('sol bek')) p.outOfPosition = true;
+                    else if ((idx === 1 || idx === 2) && !(pPos.includes('stoper') || (pPos.includes('defans') && !pPos.includes('bek')))) p.outOfPosition = true;
+                    else if (idx === 3 && !pPos.includes('sağ bek') && !pPos.includes('sag bek')) p.outOfPosition = true;
+                } else if (reqs.defans === 3) {
+                    if (!(pPos.includes('stoper') || (pPos.includes('defans') && !pPos.includes('bek')))) p.outOfPosition = true;
+                }
+            }
+            if (slot === 'dos' && !(pPos.includes('ön libero') || pPos.includes('on libero') || pPos.includes('libero') || pPos.includes('orta'))) p.outOfPosition = true;
+            if (slot === 'os') {
+                if (reqs.os === 4) {
+                    if (idx === 0 && !pPos.includes('sol kanat') && !pPos.includes('sol bek')) p.outOfPosition = true;
+                    else if ((idx === 1 || idx === 2) && !(pPos.includes('orta saha') || pPos.includes('orta'))) p.outOfPosition = true;
+                    else if (idx === 3 && !pPos.includes('sağ kanat') && !pPos.includes('sag kanat') && !pPos.includes('sağ bek') && !pPos.includes('sag bek')) p.outOfPosition = true;
+                } else if (reqs.os === 5) { 
+                    if (idx === 0 && !(pPos.includes('sol kanat') || pPos.includes('sol bek'))) p.outOfPosition = true;
+                    else if ((idx === 1 || idx === 2 || idx === 3) && !(pPos.includes('orta saha') || pPos.includes('orta'))) p.outOfPosition = true;
+                    else if (idx === 4 && !(pPos.includes('sağ kanat') || pPos.includes('sag kanat') || pPos.includes('sağ bek') || pPos.includes('sag bek'))) p.outOfPosition = true;
+                } else if (reqs.os === 3 && !(pPos.includes('orta saha') || pPos.includes('orta') || pPos.includes('kanat'))) p.outOfPosition = true;
+            }
+            if (slot === 'forvet') {
+                if (reqs.forvet === 3) { 
+                    if (idx === 0 && !pPos.includes('sol kanat') && !pPos.includes('sol forvet')) p.outOfPosition = true;
+                    else if (idx === 1 && !pPos.includes('forvet')) p.outOfPosition = true;
+                    else if (idx === 2 && !pPos.includes('sağ kanat') && !pPos.includes('sag kanat') && !pPos.includes('sağ forvet')) p.outOfPosition = true;
+                } else if ((reqs.forvet === 2 || reqs.forvet === 1) && !pPos.includes('forvet')) p.outOfPosition = true;
+            }
+        });
+    }
+
+    function calculateTeamPower(teamKey) {
+        let team = teamsDB[teamKey]; checkOutOfPosition(team);
+        let first11 = team.players.filter(p => p.isStarting && !p.hasRedCard && !p.isInjured);
+        if(first11.length === 0) return 30;
+        let totalRating = 0, totalValue = 0, totalCond = 0, totalMorale = 0;
+        first11.forEach(p => { 
+            let posPenalty = p.outOfPosition ? 0.8 : 1; totalRating += (p.rating * posPenalty); 
+            totalValue += p.valNum; totalCond += p.condition; totalMorale += p.morale;
+        });
+        let avgRating = totalRating / first11.length;
+        let condMultiplier = (totalCond / first11.length) / 100;
+        let moraleMultiplier = 0.85 + ((totalMorale / first11.length) / 100) * 0.3;
+        let valueBonus = (totalValue / 10000000) * 0.5; 
+        let finalPower = Math.floor((avgRating * condMultiplier * moraleMultiplier) + valueBonus);
+        finalPower -= ((11 - first11.length) * 15); 
+        team.activePower = finalPower; return finalPower;
+    }
+    
+    function autoPickTeam(teamKey, formationKey = "4-4-2") {
+        let team = teamsDB[teamKey]; team.formation = formationKey; let reqs = FORMATIONS[formationKey];
+                let players = team.players.sort((a, b) => ((b.rating * b.condition * b.morale) - (a.rating * a.condition * a.morale)));
+        players.forEach(p => { p.isStarting = false; p.hasRedCard = false; p.yellowCards = 0; delete p.currentSlot; delete p.slotIndex; });
+        // Sakat ve cezalı oyuncuları ilk 11 havuzundan çıkarıyoruz
+        players = players.filter(p => !p.isInjured && !p.hasRedCard); 
+        let counts = { kaleci: 0, defans: 0, os: 0, forvet: 0, dos: 0 }; let reqDos = reqs.dos || 0;
+        players.forEach(p => {
+            let pPos = p.pos.toLowerCase();
+            if (pPos.includes('kaleci') && counts.kaleci < reqs.kaleci) { p.currentSlot = 'kaleci'; p.slotIndex = counts.kaleci++; p.isStarting = true; }
+            else if ((pPos.includes('defans') || pPos.includes('bek') || pPos.includes('stoper')) && !pPos.includes('kaleci') && counts.defans < reqs.defans) { p.currentSlot = 'defans'; p.slotIndex = counts.defans++; p.isStarting = true; }
+            else if ((pPos.includes('libero') || pPos.includes('ön libero') || pPos.includes('on libero')) && counts.dos < reqDos) { p.currentSlot = 'dos'; p.slotIndex = counts.dos++; p.isStarting = true; }
+            else if ((pPos.includes('orta') || pPos.includes('kanat') || pPos.includes('libero')) && !pPos.includes('defans') && !pPos.includes('kaleci') && counts.os < reqs.os) { p.currentSlot = 'os'; p.slotIndex = counts.os++; p.isStarting = true; }
+            else if (pPos.includes('forvet') && !pPos.includes('orta') && !pPos.includes('kanat') && !pPos.includes('defans') && !pPos.includes('kaleci') && counts.forvet < reqs.forvet) { p.currentSlot = 'forvet'; p.slotIndex = counts.forvet++; p.isStarting = true; }
+        });
+        let totalSelected = counts.kaleci + counts.defans + counts.os + counts.forvet + counts.dos;
+        if (totalSelected < 11) {
+            players.forEach(p => { 
+                if (!p.isStarting && totalSelected < 11) { 
+                    p.isStarting = true; totalSelected++; 
+                    if(counts.kaleci < reqs.kaleci) { p.currentSlot = 'kaleci'; p.slotIndex = counts.kaleci++; }
+                    else if(counts.defans < reqs.defans) { p.currentSlot = 'defans'; p.slotIndex = counts.defans++; }
+                    else if(counts.dos < reqDos) { p.currentSlot = 'dos'; p.slotIndex = counts.dos++; }
+                    else if(counts.os < reqs.os) { p.currentSlot = 'os'; p.slotIndex = counts.os++; }
+                    else if(counts.forvet < reqs.forvet) { p.currentSlot = 'forvet'; p.slotIndex = counts.forvet++; }
+                } 
+            });
+        }
+        calculateTeamPower(teamKey);
+    }
+
+    function autoPick11() {
+        let formKey = document.getElementById('formation-select').value;
+        autoPickTeam(myTeamKey, formKey); loadSquad();
+    }
+    
+    function assistantPick11() {
+        findBestFormationAndPick(myTeamKey);
+        loadSquad();
+    }
+
+    function clearSquad() {
+        teamsDB[myTeamKey].players.forEach(p => { p.isStarting = false; delete p.currentSlot; delete p.slotIndex; });
+        calculateTeamPower(myTeamKey); loadSquad();
+    }
+    function updateMentality() { teamsDB[myTeamKey].mentality = document.getElementById('mentality-select').value; }
+    function startGame() {
+        initGameData(); myTeamKey = document.getElementById('team-select').value;
+        findBestFormationAndPick(myTeamKey); updateMentality(); updateFacilityUI();
+        fixture = generateFixture(Object.keys(teamsDB), 38); 
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('home-screen').classList.add('active');
+        document.getElementById('main-nav').classList.remove('hidden');
+        if(document.getElementById('home-team-name')) document.getElementById('home-team-name').innerText = myTeamKey;
+        if(document.getElementById('settings-team-name')) document.getElementById('settings-team-name').innerText = myTeamKey;
+        logSocial("📝 Kariyerine " + myTeamKey + " takımında başladın. Başarılar Menajer!");
+        updateLeagueTable(); setupNextWeek();
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+        document.getElementById(tab + '-screen').classList.add('active');
+        document.getElementById('nav-' + tab).classList.add('active');
+        if(tab === 'squad') loadSquad();
+        if(tab === 'league') updateLeagueTable();
+        if(tab === 'transfer') renderTransferMarket();
+    }
+
+    function updateFacilityUI() {
+        let fl = teamsDB[myTeamKey].facilityLevel; document.getElementById('fac-level').innerText = fl;
+        let btn = document.getElementById('btn-upgrade-fac');
+        if(fl >= 4) { btn.innerText = "Tesisler Maksimum Seviyede"; btn.disabled = true; } 
+        else { btn.innerText = `Tesisleri Geliştir (Maliyet: ${formatValue(facilityCosts[fl])})`; btn.disabled = teamsDB[myTeamKey].budget < facilityCosts[fl]; }
+    }
+    
+    function allowDrop(ev) { ev.preventDefault(); ev.currentTarget.classList.add('drag-over'); }
+    function leaveDrop(ev) { ev.currentTarget.classList.remove('drag-over'); }
+    function drag(ev) { ev.dataTransfer.setData("pname", ev.currentTarget.dataset.name); }
+    function drop(ev, targetSlotType, targetSlotIndex) {
+        ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
+        executeDrop(ev.dataTransfer.getData("pname"), targetSlotType, targetSlotIndex);
+    }
+    function dropToBench(ev) { ev.preventDefault(); executeDropToBench(ev.dataTransfer.getData("pname")); }
+
+    function executeDrop(draggedName, targetSlotType, targetSlotIndex) {
+        let team = teamsDB[myTeamKey]; let draggedPlayer = team.players.find(p => p.name === draggedName);
+        if(!draggedPlayer) return;
+        if (targetSlotType === 'kaleci' && !draggedPlayer.pos.toLowerCase().includes('kaleci')) { alert("Kalenin boşluğuna sadece Kaleci sürükleyebilirsiniz!"); return; }
+        if (draggedPlayer.pos.toLowerCase().includes('kaleci') && targetSlotType !== 'kaleci') { alert("Kaleciyi sahanın ortasına koyamazsınız!"); return; }
+
+        let currentOccupant = team.players.find(p => p.isStarting && p.currentSlot === targetSlotType && p.slotIndex === targetSlotIndex);
+        if (!draggedPlayer.isStarting) {
+            if (currentOccupant) { currentOccupant.isStarting = false; delete currentOccupant.currentSlot; delete currentOccupant.slotIndex; } 
+            else {
+                if (team.players.filter(p=>p.isStarting).length >= 11) { 
+                    let toBench = team.players.find(p => p.isStarting && p.name !== draggedPlayer.name);
+                    if(toBench) { toBench.isStarting = false; delete toBench.currentSlot; delete toBench.slotIndex; }
+                }
+            }
+            draggedPlayer.isStarting = true; draggedPlayer.currentSlot = targetSlotType; draggedPlayer.slotIndex = targetSlotIndex;
+        } else {
+            if (currentOccupant && currentOccupant.name !== draggedPlayer.name) {
+                let tSlot = draggedPlayer.currentSlot; let tIdx = draggedPlayer.slotIndex;
+                draggedPlayer.currentSlot = targetSlotType; draggedPlayer.slotIndex = targetSlotIndex;
+                currentOccupant.currentSlot = tSlot; currentOccupant.slotIndex = tIdx;
+            } else if (!currentOccupant) { draggedPlayer.currentSlot = targetSlotType; draggedPlayer.slotIndex = targetSlotIndex; }
+        }
+        calculateTeamPower(myTeamKey); loadSquad();
+    }
+
+    function executeDropToBench(draggedName) {
+        let draggedPlayer = teamsDB[myTeamKey].players.find(p => p.name === draggedName);
+        if(draggedPlayer && draggedPlayer.isStarting) {
+            draggedPlayer.isStarting = false; delete draggedPlayer.currentSlot; delete draggedPlayer.slotIndex;
+            calculateTeamPower(myTeamKey); loadSquad();
+        }
+    }
+
+    function renderPitch() {
+        const pitch = document.getElementById('pitch-ui');
+        let formKey = document.getElementById('formation-select').value; let reqs = FORMATIONS[formKey]; let html = '';
+        const getLabel = (role, idx, max) => {
+            if(role === 'kaleci') return 'KL';
+            if(role === 'forvet') { if(max === 1) return 'SF'; if(max === 2) return idx === 0 ? 'SF' : 'SF'; if(max === 3) return idx === 0 ? 'SLF' : (idx===1 ? 'SF' : 'SĞF'); }
+            if(role === 'os') { if(max === 3) return idx === 0 ? 'OS' : (idx===1 ? 'OS' : 'OS'); if(max === 4) return idx === 0 ? 'SLK' : (idx===1||idx===2 ? 'OS' : 'SĞK'); if(max === 5) return idx === 0 ? 'SLK' : (idx===4 ? 'SĞK' : 'OS'); }
+            if(role === 'dos') return 'DOS';
+            if(role === 'defans') { if(max === 3) return 'ST'; if(max === 4) return idx === 0 ? 'SLB' : (idx===3 ? 'SĞB' : 'ST'); } return role.toUpperCase();
+        }
+        const buildRow = (role, count) => {
+            let rowHtml = `<div style="display:flex; justify-content:space-around; align-items:center;">`;
+            for(let i=0; i<count; i++) {
+                let occupant = teamsDB[myTeamKey].players.find(p => p.isStarting && p.currentSlot === role && p.slotIndex === i);
+                let label = getLabel(role, i, count);
+                if(occupant) {
+    let warn = occupant.outOfPosition ? `<div class="out-of-pos-warn" title="Yanlış Mevki!">⚠️</div>` : '';
+    let condColor = occupant.condition < 70 ? 'var(--fm-red)' : (occupant.condition < 85 ? 'var(--fm-gold)' : 'var(--fm-green)');
+    rowHtml += `<div class="player-slot active-slot" draggable="true" ondragstart="drag(event)" ontouchstart="handleTouchStart(event)" ontouchend="handleTouchEnd(event)" data-name="${occupant.name}" data-role="${role}" data-idx="${i}" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="drop(event, '${role}', ${i})">
+        ${warn}
+        <div class="slot-rating" style="margin-bottom: 0px;"><b>${occupant.number}</b></div>
+        <div class="slot-name" style="margin-bottom: 2px;">${occupant.name.split(' ').pop()}</div>
+        <div style="width: 80%; height: 4px; background: rgba(0,0,0,0.8); border-radius: 2px; overflow: hidden; border: 1px solid #222;">
+            <div style="width: ${occupant.condition}%; height: 100%; background: ${condColor};"></div>
+        </div>
+    </div>`;
+} else {
+                    rowHtml += `<div class="player-slot empty-slot" data-role="${role}" data-idx="${i}" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="drop(event, '${role}', ${i})"><small>[${label}]</small>+</div>`;
+                }
+            }
+            rowHtml += `</div>`; return rowHtml;
+        };
+        html += buildRow("forvet", reqs.forvet); if (reqs.os) html += buildRow("os", reqs.os);
+        if (reqs.dos) html += buildRow("dos", reqs.dos); html += buildRow("defans", reqs.defans); html += buildRow("kaleci", reqs.kaleci); pitch.innerHTML = html;
+    }
+
+        function loadSquad() {
+        renderPitch(); const tbody = document.getElementById('squad-list'); tbody.innerHTML = '';
+        let benchPlayers = teamsDB[myTeamKey].players.filter(p => !p.isStarting); benchPlayers.sort((a,b) => b.rating - a.rating);
+        benchPlayers.forEach((p) => {
+            let condColor = p.condition < 75 ? 'var(--fm-red)' : (p.condition < 90 ? 'var(--fm-gold)' : 'var(--fm-green)');
+            let mrlText = p.morale >= 80 ? "😀" : (p.morale < 40 ? "😡" : "😐"); let mrlClass = p.morale >= 80 ? "mrl-high" : (p.morale < 40 ? "mrl-low" : "mrl-mid");
+                        let injText = p.isInjured ? `🚑(${p.injuryWeeks}H)` : '';
+            tbody.innerHTML += `<tr draggable="true" ondragstart="drag(event)" ontouchstart="handleTouchStart(event)" ontouchend="handleTouchEnd(event)" data-name="${p.name}"><td style="font-size: 13px;">🔄</td><td><b>${p.number}</b></td><td class="text-left"><b>${p.name}</b> <span style="color:var(--fm-red); font-size:11px; font-weight:bold;">${injText}</span>${p.hasRedCard?'🟥':''}</td><td>${p.age}</td><td>${p.pos.split(',')[0]}</td><td class="cond-box" style="color:${condColor}">${Math.floor(p.condition)}%</td><td class="${mrlClass}" title="Moral: ${p.morale}">${mrlText}</td></tr>`;
+
+        });
+    }
+
+
+    function renderTransferMarket() {
+        const isTransferWindow = (currentWeek >= 1 && currentWeek <= 3) || (currentWeek >= 18 && currentWeek <= 21);
+        let transferStatusLabel = document.getElementById('transfer-status');
+        if(isTransferWindow) { transferStatusLabel.style.display = 'none'; } else { transferStatusLabel.style.display = 'block'; }
+
+        document.getElementById('team-budget').innerText = formatValue(teamsDB[myTeamKey].budget);
+        let marketList = document.getElementById('market-list'); let sellList = document.getElementById('sell-list');
+        let filterPos = document.getElementById('transfer-filter').value; let filterText = document.getElementById('transfer-search').value.toLowerCase();
+        marketList.innerHTML = ''; sellList.innerHTML = '';
+
+        Object.keys(teamsDB).forEach(teamName => {
+            if(teamName !== myTeamKey) {
+                teamsDB[teamName].players.forEach(p => {
+                    if((filterPos === 'all' || p.pos.includes(filterPos)) && p.name.toLowerCase().includes(filterText)) {
+                        let price = p.valNum * 1.3; let btnDisabled = (teamsDB[myTeamKey].budget < price || !isTransferWindow) ? 'disabled' : '';
+                        marketList.innerHTML += `<tr><td class="text-left"><b>${p.name}</b><br><small>${teamName}</small></td><td>${formatValue(price)}</td><td><button class="btn btn-small btn-green" onclick="buyPlayer('${teamName}', '${p.name}')" ${btnDisabled}>Al</button></td></tr>`;
+                    }
+                });
+            }
+        });
+
+        teamsDB[myTeamKey].players.forEach(p => {
+            let sellPrice = p.valNum * 0.8; let sellBtnDisabled = (!isTransferWindow) ? 'disabled' : '';
+            sellList.innerHTML += `<tr><td class="text-left"><b>${p.name}</b></td><td>${p.pos.split(',')[0]}</td><td><button class="btn btn-small btn-red" onclick="sellPlayer('${p.name}')" ${sellBtnDisabled}>Sat (${formatValue(sellPrice)})</button></td></tr>`;
+        });
+    }
+
+    // YENİ EKLENEN AKILLI ARAMA SİSTEMİ (KULÜP & OYUNCU)
+    function handleSmartSearch() {
+        let query = document.getElementById('player-search-input').value.toLowerCase().trim();
+        let suggBox = document.getElementById('search-suggestions');
+        suggBox.innerHTML = '';
+        if (query.length < 2) { suggBox.style.display = 'none'; return; }
+
+        let matches = [];
+        // Lig Arama
+        for (let lk in leaguesDB) {
+            if (lk.toLowerCase().includes(query)) matches.push({ type: 'league', name: lk, obj: leaguesDB[lk] });
+        }
+        // Kulüp Arama
+        for (let tk in teamsDB) {
+            if (tk.toLowerCase().includes(query)) matches.push({ type: 'club', name: tk });
+        }
+        // Oyuncu Arama
+        for (let tk in teamsDB) {
+            teamsDB[tk].players.forEach(p => {
+                if (p.name.toLowerCase().includes(query)) matches.push({ type: 'player', name: p.name, team: tk, obj: p });
+            });
+        }
+
+                if (matches.length > 0) {
+            matches.slice(0, 8).forEach(m => {
+                let div = document.createElement('div');
+                div.className = 'suggestion-item';
+                if (m.type === 'league') div.innerText = `🏆 Lig: ${m.name}`;
+                else if (m.type === 'club') div.innerText = `🏢 Kulüp: ${m.name}`;
+                else div.innerText = `👤 Oyuncu: ${m.name} (${m.team})`;
+                div.onclick = () => openProfile(m);
+                suggBox.appendChild(div);
+            });
+            suggBox.style.display = 'block';
+        }
+         else {
+            suggBox.innerHTML = "<div class='suggestion-item' style='color:#888;'>Sonuç bulunamadı...</div>";
+            suggBox.style.display = 'block';
+        }
+    }
+
+            function openProfile(matchObj) {
+        document.getElementById('search-suggestions').style.display = 'none';
+        document.getElementById('player-search-input').value = '';
+        let profileBox = document.getElementById('player-profile-result');
+        document.getElementById('social-feed-card').style.display = 'none';
+        document.getElementById('btn-search-back').classList.remove('hidden');
+
+        // LİG PROFİLİ
+        if (matchObj.type === 'league') {
+            let lData = matchObj.obj;
+            let totalVal = 0;
+            let allPlayers = [];
+            
+            lData.teams.forEach(tName => {
+                let team = teamsDB[tName];
+                team.players.forEach(p => {
+                    totalVal += p.valNum;
+                    allPlayers.push({...p, teamName: tName});
+                });
+            });
+            
+            let avgRating = allPlayers.reduce((sum, p) => sum + p.rating, 0) / (allPlayers.length || 1);
+            let stars = 1;
+            if (avgRating >= 160) stars = 5; else if (avgRating >= 140) stars = 4; else if (avgRating >= 129) stars = 3; else if (avgRating >= 108) stars = 2;
+            let starHtml = ""; for(let i=0; i<5; i++) { starHtml += `<span class="${i < stars ? 'filled' : ''}">★</span>`; }
+            
+            let topScorer = allPlayers.sort((a, b) => b.goals - a.goals)[0] || {name: "-", goals: 0};
+            let topAssister = allPlayers.sort((a, b) => b.assists - a.assists)[0] || {name: "-", assists: 0};
+            let topMotm = allPlayers.sort((a, b) => b.motm - a.motm)[0] || {name: "-", motm: 0};
+            let topCS = allPlayers.filter(p => p.pos.includes('kaleci')).sort((a, b) => b.cleanSheets - a.cleanSheets)[0] || {name: "-", cleanSheets: 0};
+
+            profileBox.innerHTML = `
+                <div class="profile-header">
+                    <div>
+                        <div class="profile-name">🏆 ${lData.name}</div>
+                        <div class="profile-details">Toplam Takım: ${lData.teams.length}</div>
+                    </div>
+                    <div class="profile-stars">${starHtml}</div>
+                </div>
+                <div style="font-size:13px; margin-bottom:10px;">
+                    <div style="margin-bottom:5px;"><strong>Lig Toplam Değeri:</strong> <span style="color:var(--fm-gold)">${formatValue(totalVal)}</span></div>
+                </div>
+                <h3 style="font-size: 13px; color: var(--fm-accent); border-bottom: 1px solid #444; margin-bottom: 8px; padding-bottom: 4px; text-transform: uppercase;">🌟 Öne Çıkan Oyuncular</h3>
+                <div class="profile-stats">
+                    <div class="stat-row"><span>⚽ Gol Kralı:</span><span class="stat-val">${topScorer.name} (${topScorer.goals})</span></div>
+                    <div class="stat-row"><span>🎯 Asist Kralı:</span><span class="stat-val">${topAssister.name} (${topAssister.assists})</span></div>
+                    <div class="stat-row"><span>🏅 Maçın Oyuncusu:</span><span class="stat-val">${topMotm.name} (${topMotm.motm})</span></div>
+                    <div class="stat-row"><span>🧤 Gol Yemeyen KL:</span><span class="stat-val">${topCS.name} (${topCS.cleanSheets})</span></div>
+                </div>
+            `;
+        } 
+                // KULÜP PROFİLİ
+        else if (matchObj.type === 'club') {
+            let team = teamsDB[matchObj.name];
+            let totalVal = team.players.reduce((sum, p) => sum + p.valNum, 0);
+            let pList = team.players.sort((a,b)=>b.rating - a.rating).slice(0, 5).map(p => `${p.name} (${p.rating})`).join(', ');
+            let debtColor = team.debt > 0 ? 'var(--fm-red)' : 'var(--fm-green)'; // Borç varsa kırmızı, yoksa yeşil
+            let debtText = team.debt > 0 ? formatValue(team.debt) : 'Borçsuz';
+
+            profileBox.innerHTML = `
+                <div class="profile-header">
+                    <div>
+                        <div class="profile-name">🏢 ${team.name}</div>
+                        <div class="profile-details">Tesis Seviyesi: ${team.facilityLevel}</div>
+                    </div>
+                </div>
+                <div style="font-size:13px; margin-bottom:10px;">
+                    <div style="margin-bottom:5px;"><strong>Kulüp Değeri:</strong> <span style="color:var(--fm-gold)">${formatValue(totalVal)}</span></div>
+                    <div style="margin-bottom:5px;"><strong>Kasa:</strong> <span style="color:var(--fm-green)">${formatValue(team.budget)}</span></div>
+                    <div style="margin-bottom:5px;"><strong>Kulüp Borcu:</strong> <span style="color:${debtColor}; font-weight:bold;">${debtText}</span></div>
+                    <div style="margin-bottom:5px;"><strong>Yıldız Oyuncular:</strong> <br><small style="color:#aaa;">${pList}</small></div>
+                </div>
+            `;
+        } 
+ 
+        // OYUNCU PROFİLİ
+        else {
+            let p = matchObj.obj; let r = p.rating; let pPos = p.pos.toLowerCase(); let age = p.age;
+            let stars = 0; if (r >= 152) stars = 5; else if (r >= 135) stars = 4; else if (r >= 124) stars = 3; else if (r >= 108) stars = 2; else stars = 1;
+            if (age <= 23 && r >= 130) stars = Math.min(5, stars + 1);
+            let starHtml = ""; for(let i=0; i<5; i++) { starHtml += `<span class="${i < stars ? 'filled' : ''}">★</span>`; }
+
+            let base = Math.floor(r * 0.65);
+            let kal = 10, def = base, sut = base, pas = base, hiz = base, bitir = base;
+            if (pPos.includes('kaleci')) { kal = r; def = 30; sut = 20; pas = 45; hiz = 40; bitir = 15; } 
+            else if (pPos.includes('defans') || pPos.includes('bek')) { def = r; pas = r - 15; hiz = pPos.includes('bek') ? r : r - 20; sut = 50; bitir = 40; } 
+            else if (pPos.includes('orta') || pPos.includes('libero')) { pas = r; def = pPos.includes('libero') ? r - 5 : r - 25; hiz = r - 15; sut = r - 15; bitir = r - 25; } 
+            else if (pPos.includes('kanat')) { hiz = r; pas = r - 10; sut = r - 15; bitir = r - 15; def = 40; } 
+            else if (pPos.includes('forvet')) { bitir = r; sut = r - 5; hiz = r - 15; pas = r - 25; def = 30; }
+            if(def > 150) def = 150; if(pas > 150) pas = 150; if(hiz > 150) hiz = 150; if(sut > 150) sut = 150; if(bitir > 150) bitir = 150;
+
+            profileBox.innerHTML = `
+                <div class="profile-header">
+                    <div>
+                        <div class="profile-name"><span style="color:#fff; background:#444; padding:2px 6px; border-radius:4px; font-size:12px; margin-right:5px;">#${p.number}</span>${p.name}</div>
+                        <div class="profile-details">${age} Yaş | ${p.pos.toUpperCase()} | ${matchObj.team}</div>
+                        <div class="profile-details" style="color:var(--fm-gold); margin-top:5px;">Piyasa Değeri: ${formatValue(p.valNum)}</div>
+                        ${p.isInjured ? `<div class="profile-details" style="color:var(--fm-red); margin-top:5px; font-weight:bold;">🚑 Sakatlık: ${p.injuryWeeks} Hafta</div>` : ''}
+                    </div>
+                    <div class="profile-stars">${starHtml}</div>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-row"><span>Kalecilik:</span><span class="stat-val">${kal}</span></div>
+                    <div class="stat-row"><span>Savunma:</span><span class="stat-val">${def}</span></div>
+                    <div class="stat-row"><span>Pas:</span><span class="stat-val">${pas}</span></div>
+                    <div class="stat-row"><span>Hız:</span><span class="stat-val">${hiz}</span></div>
+                    <div class="stat-row"><span>Şut:</span><span class="stat-val">${sut}</span></div>
+                    <div class="stat-row"><span>Bitiricilik:</span><span class="stat-val">${bitir}</span></div>
+                </div>
+            `;
+        }
+        profileBox.style.display = 'block';
+    }
+
+    function closeProfileResult() {
+        document.getElementById('player-profile-result').style.display = 'none';
+        document.getElementById('btn-search-back').classList.add('hidden');
+        document.getElementById('social-feed-card').style.display = 'block';
+    }
+
+    function buyPlayer(sellerTeamName, playerName) {
+        let sellerTeam = teamsDB[sellerTeamName]; let pIndex = sellerTeam.players.findIndex(p => p.name === playerName);
+        let player = sellerTeam.players[pIndex]; let price = player.valNum * 1.3;
+        if (teamsDB[myTeamKey].budget >= price) {
+            teamsDB[myTeamKey].budget -= price; sellerTeam.budget += price;
+            player.isStarting = false; player.morale = 100; delete player.currentSlot; delete player.slotIndex;
+            teamsDB[myTeamKey].players.push(player); sellerTeam.players.splice(pIndex, 1);
+            logSocial(`🚨 TRANSFER: ${playerName}, ${formatValue(price)} karşılığında renklerimize bağlandı!`, true);
+            assistantPick11(); renderTransferMarket();
+        }
+    }
+
+    function sellPlayer(playerName) {
+        let pIndex = teamsDB[myTeamKey].players.findIndex(p => p.name === playerName); let player = teamsDB[myTeamKey].players[pIndex];
+        let sellPrice = player.valNum * 0.8; teamsDB[myTeamKey].budget += sellPrice; teamsDB[myTeamKey].players.splice(pIndex, 1);
+        logSocial(`🤝 AYRILIK: ${playerName}, ${formatValue(sellPrice)} bedelle kulüpten ayrıldı. Yolun açık olsun.`, true);
+        assistantPick11(); renderTransferMarket();
+    }
+
+    function logSocial(text, isTransfer = false, isAlert = false) {
+        const feed = document.getElementById('social-feed'); let css = "social-post";
+        if(isTransfer) css += " transfer"; if(isAlert) css += " alert";
+        feed.innerHTML = `<div class="${css}"><strong>Hafta ${currentWeek}:</strong> ${text}</div>` + feed.innerHTML;
+    }
+
+    function handleWeekAction() { if (isBayWeek) simulateAndAdvanceWeek(); else openMatchModal(); }
+
+    function setupNextWeek() {
+        if (currentWeek > 38) { alert("Sezon Bitti!"); return; }
+        document.getElementById('hdr-week').innerText = currentWeek;
+        let weekMatches = fixture[currentWeek - 1]; currentMatchObj = weekMatches.find(m => m.h === myTeamKey || m.a === myTeamKey);
+        let playBtn = document.getElementById('btn-play-week');
+        
+        if (!currentMatchObj) {
+            isBayWeek = true; document.getElementById('match-status-text').innerHTML = `<strong style="color:var(--fm-gold);">Fikstür gereği bu haftayı BAY geçiyoruz.</strong>`;
+            playBtn.innerText = "Haftayı Atla (Simüle Et) ⏩"; playBtn.style.backgroundColor = "var(--fm-gold)"; playBtn.style.color = "black";
+        } else {
+            isBayWeek = false; document.getElementById('match-status-text').innerHTML = `<span id="next-home">${currentMatchObj.h}</span> <strong style="color:var(--fm-accent); margin:0 10px;">vs</strong> <span id="next-away">${currentMatchObj.a}</span>`;
+            playBtn.innerText = "Sahaya Çık ⚽"; playBtn.style.backgroundColor = "var(--fm-green)"; playBtn.style.color = "white";
+        }
+        updateFacilityUI();
+    }
+
+       // 2D ENGINE INIT
+    function init2DEngine() {
+        canvas2d = document.getElementById('match-canvas');
+        ctx2d = canvas2d.getContext('2d');
+        pitchPlayers = [];
+        
+        const w = canvas2d.width; const h = canvas2d.height;
+        
+        function assignPos(teamStr, isHome) {
+            let tObj = teamsDB[teamStr];
+            let active = tObj.players.filter(p => p.isStarting && !p.hasRedCard);
+            
+            // Oyuncuları mevkilerine göre grupla ki sahanın enine düzgün yayılsınlar
+            let roles = { kaleci: [], defans: [], dos: [], os: [], forvet: [] };
+            active.forEach(p => {
+                if(p.currentSlot && roles[p.currentSlot]) roles[p.currentSlot].push(p);
+                else roles['os'].push(p); // Tanımsızsa ortaya at
+            });
+
+            // Sahanın dikeyine oyuncuları eşit aralıklarla yerleştirme fonksiyonu
+            const distribute = (arr, baseX) => {
+                let spacing = h / (arr.length + 1);
+                arr.forEach((p, i) => {
+                    let baseY = spacing * (i + 1);
+                    pitchPlayers.push({ name: p.name, team: teamStr, isHome: isHome, x: baseX, y: baseY, tx: baseX, ty: baseY, base_x: baseX, base_y: baseY, role: p.currentSlot });
+                });
+            };
+
+            // Takımın yönüne göre yatay pozisyonlar (Gerçekçi 11'e 11 yayılım)
+            distribute(roles.kaleci, isHome ? 10 : w - 10);
+            distribute(roles.defans, isHome ? w * 0.20 : w * 0.80);
+            distribute(roles.dos, isHome ? w * 0.35 : w * 0.65);
+            distribute(roles.os, isHome ? w * 0.50 : w * 0.50); 
+            distribute(roles.forvet, isHome ? w * 0.75 : w * 0.25);
+        }
+        
+        assignPos(currentMatchObj.h, true); assignPos(currentMatchObj.a, false);
+        pitchBall.x = w/2; pitchBall.y = h/2; pitchBall.tx = w/2; pitchBall.ty = h/2;
+        
+        if(!animationFrameId) render2DLoop();
+    }
+
+    function render2DLoop() {
+        ctx2d.clearRect(0,0,canvas2d.width, canvas2d.height);
+        
+        // --- SAHA ÇİZGİLERİ (YENİ EKLENDİ) ---
+        ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx2d.lineWidth = 2;
+        ctx2d.strokeRect(5, 5, canvas2d.width - 10, canvas2d.height - 10); // Dış saha çizgisi
+        
+        ctx2d.beginPath(); // Orta çizgi
+        ctx2d.moveTo(canvas2d.width / 2, 5); ctx2d.lineTo(canvas2d.width / 2, canvas2d.height - 5); 
+        ctx2d.stroke();
+        
+        ctx2d.beginPath(); // Orta yuvarlak
+        ctx2d.arc(canvas2d.width / 2, canvas2d.height / 2, 25, 0, Math.PI * 2); 
+        ctx2d.stroke();
+        
+        // Sol Ceza Sahası ve Altı Pas
+        ctx2d.strokeRect(5, canvas2d.height / 2 - 35, 40, 70);
+        ctx2d.strokeRect(5, canvas2d.height / 2 - 15, 15, 30);
+        
+        // Sağ Ceza Sahası ve Altı Pas
+        ctx2d.strokeRect(canvas2d.width - 45, canvas2d.height / 2 - 35, 40, 70);
+        ctx2d.strokeRect(canvas2d.width - 20, canvas2d.height / 2 - 15, 15, 30);
+        // ------------------------------------
+
+        // Oyuncu Çizimi ve Hareketi
+        pitchPlayers.forEach(p => {
+            if(!matchState.isPaused) {
+                let shift = 0;
+                if(matchState.zone === 'attack') shift = matchState.ballTeam === currentMatchObj.h ? 30 : -30;
+                if(matchState.zone === 'chance') shift = matchState.ballTeam === currentMatchObj.h ? 60 : -60;
+                
+                let targetX = p.base_x + shift + (Math.random()*15 - 7.5); // Doğal hareketlilik
+                let targetY = p.base_y + (Math.random()*15 - 7.5);
+                
+                p.x += (targetX - p.x) * 0.05;
+                p.y += (targetY - p.y) * 0.05;
+            }
+            
+            ctx2d.beginPath();
+            ctx2d.arc(p.x, p.y, 4, 0, Math.PI*2);
+            ctx2d.fillStyle = p.isHome ? '#3498db' : '#e74c3c';
+            ctx2d.fill();
+            ctx2d.strokeStyle = 'white';
+            ctx2d.stroke();
+        });
+
+        // Top Çizimi ve Hareketi
+        if(!matchState.isPaused) {
+            pitchBall.x += (pitchBall.tx - pitchBall.x) * 0.1;
+            pitchBall.y += (pitchBall.ty - pitchBall.y) * 0.1;
+        }
+        ctx2d.beginPath();
+        ctx2d.arc(pitchBall.x, pitchBall.y, 3, 0, Math.PI*2);
+        ctx2d.fillStyle = 'white';
+        ctx2d.fill();
+
+        animationFrameId = requestAnimationFrame(render2DLoop);
+    }
+
+    function updateBallTarget(teamStr, roleFocus) {
+        let targets = pitchPlayers.filter(p => p.team === teamStr && (roleFocus ? p.role === roleFocus : true));
+        if(targets.length > 0) {
+            let t = targets[Math.floor(Math.random()*targets.length)];
+            pitchBall.tx = t.x; pitchBall.ty = t.y;
+        }
+    }
+    // END 2D ENGINE
+
+
+    function openMatchModal() {
+        document.getElementById('match-modal').classList.add('active');
+        document.getElementById('match-home-name').innerText = currentMatchObj.h;
+        document.getElementById('match-away-name').innerText = currentMatchObj.a;
+        document.getElementById('score-home').innerText = "0"; document.getElementById('score-away').innerText = "0";
+        document.getElementById('match-minute').innerText = "0";
+        document.getElementById('commentary').innerHTML = `<div class="log-item">Takımlar sahada, hakem son uyarılarını yapıyor...</div>`;
+        
+        document.getElementById('btn-start-whistle').classList.remove('hidden');
+        document.getElementById('btn-sub').classList.add('hidden');
+        document.getElementById('btn-finish-match').classList.add('hidden');
+        document.getElementById('sub-panel').style.display = "none";
+        
+                matchState = { 
+        minute: 0, homeScore: 0, awayScore: 0, isPaused: false, 
+        homeShots: 0, awayShots: 0, homePos: 50, awayPos: 50,
+        ballTeam: null, zone: 'midfield', homeConsecutivePasses: 0, awayConsecutivePasses: 0, injuryPending: false,
+        liveScorers: { h: [], a: [] },
+        subsLeft: 5,         // 5 Değişiklik Hakkı
+        pausesLeft: 3,       // 3 Duraklatma Hakkı
+        halfTimePaused: false // İlk yarı mola kontrolü
+    };
+
+        init2DEngine();
+        updateMatchStatsUI();
+    }
+
+    function getSpecificPlayer(teamKey, roleIncludes, excludeRole = "") {
+        let active = teamsDB[teamKey].players.filter(p => p.isStarting && !p.hasRedCard && !p.isInjured);
+        let filtered = active.filter(p => p.pos.includes(roleIncludes) && (!excludeRole || !p.pos.includes(excludeRole)));
+        if (filtered.length === 0) filtered = active.filter(p => !p.pos.includes('kaleci')); 
+        if (filtered.length === 0) return {name: "Takım Oyuncusu", rating: 60, hasRedCard: false, yellowCards: 0};
+        return filtered[Math.floor(Math.random() * filtered.length)];
+    }
+
+    function logMatch(text, type) {
+        const box = document.getElementById('commentary'); let css = "log-item";
+        if(type === "goal") css += " log-goal"; if(type === "highlight") css += " log-highlight";
+        if(type === "foul") css += " log-foul"; if(type === "injury") css += " log-injury";
+        
+        box.innerHTML += `<div class="${css}"><strong>${matchState.minute}'</strong> - ${text}</div>`;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function updateMatchStatsUI() {
+        let totalPasses = matchState.homeConsecutivePasses + matchState.awayConsecutivePasses + 1; 
+        let rawHomePos = Math.floor((matchState.homeConsecutivePasses / totalPasses) * 100);
+        
+        if(matchState.minute > 5) {
+            matchState.homePos = Math.floor((matchState.homePos * 4 + rawHomePos) / 5);
+        } else { matchState.homePos = 50; }
+        
+        if(matchState.homePos > 85) matchState.homePos = 85; if(matchState.homePos < 15) matchState.homePos = 15;
+        matchState.awayPos = 100 - matchState.homePos;
+
+        document.getElementById('stat-home-pos').innerText = matchState.homePos;
+        document.getElementById('stat-away-pos').innerText = matchState.awayPos;
+        document.getElementById('stat-home-shots').innerText = matchState.homeShots;
+        document.getElementById('stat-away-shots').innerText = matchState.awayShots;
+    }
+
+    function doAISubstitution(teamKey, playerOut = null) {
+        let team = teamsDB[teamKey];
+        if (!team) return;
+        
+        // Eğer sakatlık gibi zorunlu bir durum yoksa, yorgunluğa göre en çok biteni bul
+        if (!playerOut) {
+            let starters = team.players.filter(p => p.isStarting && !p.hasRedCard && !p.pos.includes('kaleci'));
+            starters.sort((a, b) => a.condition - b.condition); // Yorgunluğu en düşük olan başa gelsin
+            if (starters.length > 0 && starters[0].condition < 85) {
+                playerOut = starters[0];
+            } else {
+                return; // Yeterince yorgun kimse yoksa değişiklik yapma
+            }
+        }
+
+        // Yedeklerden uygun mevkide ve kırmızı kart/sakatlığı olmayan en iyi oyuncuyu bul
+        let bench = team.players.filter(p => !p.isStarting && !p.isInjured && !p.hasRedCard);
+        if (bench.length === 0) return; // Yedek oyuncu kalmamış
+
+        // Çıkan oyuncunun mevkisine benzer bir yedek ara
+        let outPosBase = "orta";
+        if (playerOut.pos.includes('defans') || playerOut.pos.includes('bek') || playerOut.pos.includes('stoper')) outPosBase = "defans";
+        if (playerOut.pos.includes('forvet')) outPosBase = "forvet";
+        if (playerOut.pos.includes('kanat')) outPosBase = "kanat";
+        if (playerOut.pos.includes('kaleci')) outPosBase = "kaleci";
+
+        let suitableSubs = bench.filter(p => p.pos.includes(outPosBase));
+        if (suitableSubs.length === 0) suitableSubs = bench; // Aynı mevki kalmadıysa mecburen herhangi bir yedeği al
+        
+        suitableSubs.sort((a, b) => b.rating - a.rating); // En yüksek reytingli yedeği seç
+        let playerIn = suitableSubs[0];
+
+        // Sahadaki değişimi yap
+        playerIn.currentSlot = playerOut.currentSlot;
+        playerIn.slotIndex = playerOut.slotIndex;
+        playerOut.isStarting = false;
+        delete playerOut.currentSlot;
+        delete playerOut.slotIndex;
+        playerIn.isStarting = true;
+        playerIn.apps++;
+
+        // Spikere düşür
+        logMatch(`🔄 RAKİP DEĞİŞİKLİK (${teamKey}): Sahayı terk eden isim ${playerOut.name}, yerine giren oyuncu ${playerIn.name}.`, "highlight");
+        
+        calculateTeamPower(teamKey);
+        init2DEngine(); // 2D Sahayı güncelle ki çıkan oyuncu sahada kalmasın
+    }
+
+    function startMatchEngine() {
+        document.getElementById('btn-start-whistle').classList.add('hidden');
+        document.getElementById('btn-sub').classList.remove('hidden');
+        
+        matchState.ballTeam = Math.random() > 0.5 ? currentMatchObj.h : currentMatchObj.a;
+        logMatch(`Düdük çalıyor ve maça ${matchState.ballTeam} takımı başlıyor!`, "normal");
+        
+        [currentMatchObj.h, currentMatchObj.a].forEach(t => {
+            teamsDB[t].players.forEach(p => { if(p.isStarting) { p.apps++; p.form = Math.min(10, p.form + 0.5); p.formArrow = 'up'; p.yellowCards = 0; } });
+        });
+        
+        matchInterval = setInterval(() => {
+                        // --- 45. DAKİKA DEVRE ARASI KONTROLÜ ---
+            if (matchState.minute === 45 && !matchState.halfTimePaused) {
+                matchState.halfTimePaused = true;
+                toggleSubPanel(true); // true parametresi bunun devre arası olduğunu belirtir (haktan yemez)
+                return; // Döngünün bu saniyesini atla
+            }
+
+            // --- 90. DAKİKA MAÇ SONU KONTROLÜ ---
+            if (matchState.minute >= 90) {
+                clearInterval(matchInterval); // Maç döngüsünü durdur
+                matchState.isPaused = true;
+                logMatch("Hakem maçı bitiren son düdüğü çalıyor! 90 dakika sona erdi.", "highlight");
+                
+                document.getElementById('btn-finish-match').classList.remove('hidden');
+                document.getElementById('btn-sub').classList.add('hidden');
+                return;
+            }
+
+            if(matchState.isPaused) return;
+            
+            matchState.minute++;
+            document.getElementById('match-minute').innerText = matchState.minute;
+
+                        // YORGUNLUK SİSTEMİ 
+            const applyFatigue = (teamKey) => {
+                teamsDB[teamKey].players.forEach(p => {
+                    if(p.isStarting) {
+                        let pos = p.pos.toLowerCase();
+                        let drop = 0.20; // Standart düşüş
+                        
+                        // Yorgunluk hızı sıralaması: Kaleci < Defans < Forvet < Orta Saha < Kanatlar ve Bekler
+                        if(pos.includes('kaleci')) drop = 0.03;
+                        else if(pos.includes('stoper') || (pos.includes('defans') && !pos.includes('bek'))) drop = 0.10;
+                        else if(pos.includes('forvet')) drop = 0.15;
+                        else if(pos.includes('orta') || pos.includes('libero')) drop = 0.20;
+                        else if(pos.includes('kanat') || pos.includes('bek')) drop = 0.28;
+                        
+                        p.condition -= drop;
+                        if(p.condition < 0) p.condition = 0;
+                    }
+                });
+            };
+            applyFatigue(currentMatchObj.h);
+            applyFatigue(currentMatchObj.a);
+            let aiTeam = currentMatchObj.h === myTeamKey ? currentMatchObj.a : currentMatchObj.h;
+            if (!matchState.isPaused && (matchState.minute === 60 || matchState.minute === 75 || matchState.minute === 85)) {
+                let aiScore = aiTeam === currentMatchObj.h ? matchState.homeScore : matchState.awayScore;
+                let myScore = aiTeam === currentMatchObj.h ? matchState.awayScore : matchState.homeScore;
+                if (Math.random() < 0.6 || aiScore <= myScore) {
+                    doAISubstitution(aiTeam);
+                }
+            }
+
+            let hP = calculateTeamPower(currentMatchObj.h); let aP = calculateTeamPower(currentMatchObj.a);
+            let hMentality = teamsDB[currentMatchObj.h].mentality; let aMentality = teamsDB[currentMatchObj.a].mentality;
+            
+            if(hMentality === 'attacking') hP *= 1.15; else if(hMentality === 'defensive') hP *= 0.85;
+            if(aMentality === 'attacking') aP *= 1.15; else if(aMentality === 'defensive') aP *= 0.85;
+
+            let atkTeam = matchState.ballTeam;
+            let defTeam = atkTeam === currentMatchObj.h ? currentMatchObj.a : currentMatchObj.h;
+            let atkPower = atkTeam === currentMatchObj.h ? hP : aP;
+            let defPower = defTeam === currentMatchObj.h ? hP : aP;
+
+            if (matchState.zone === 'midfield') {
+                updateBallTarget(atkTeam, 'os');
+                if(atkTeam === currentMatchObj.h) matchState.homeConsecutivePasses++; else matchState.awayConsecutivePasses++;
+                
+                let passSuccessProb = 0.65 + ((atkPower - defPower) / 200);
+                if (Math.random() < passSuccessProb) {
+                    if (Math.random() < 0.4) {
+                        matchState.zone = 'attack';
+                        let playmaker = getSpecificPlayer(atkTeam, 'orta');
+                        logMatch(`${playmaker.name} orta alanda boşluğu gördü, ${atkTeam} oyunu rakip yarı alana yıkıyor.`, "normal");
+                        updateBallTarget(atkTeam, 'forvet');
+                    }
+                } else {
+                    matchState.ballTeam = defTeam;
+                    let tackler = getSpecificPlayer(defTeam, 'orta', 'kaleci');
+                    logMatch(`Araya giren isim ${tackler.name}. Top şimdi ${defTeam} takımında.`, "normal");
+                    updateBallTarget(defTeam, 'os');
+                          if(Math.random() < 0.08) {
+                        logMatch(`Hakem oyunu durdurdu. Sert bir müdahale var.`, "foul");
+                        if(Math.random() < 0.25) {
+                            let injured = getSpecificPlayer(atkTeam, ''); // Herhangi bir oyuncu seçilir
+                            injured.isInjured = true;
+                            injured.injuryWeeks = Math.floor(Math.random() * 4) + 1; // 1 ile 4 hafta arası
+                            logMatch(`🚑 SAKATLIK! ${injured.name} yerde kaldı, oyuna devam edemeyecek gibi görünüyor. (${injured.injuryWeeks} Hafta)`, "injury");
+                            if(atkTeam === myTeamKey) {
+                                forceInjurySub();
+                            } else {
+                                doAISubstitution(atkTeam, injured);
+                            }
+
+                        }
+                    }
+                }
+            } 
+            else if (matchState.zone === 'attack') {
+                if(atkTeam === currentMatchObj.h) matchState.homeConsecutivePasses++; else matchState.awayConsecutivePasses++;
+                
+                let chanceCreationProb = 0.50 + ((atkPower - defPower) / 150);
+                if(teamsDB[atkTeam].mentality === 'attacking') chanceCreationProb += 0.1;
+                
+                if (Math.random() < chanceCreationProb) {
+                    matchState.zone = 'chance'; 
+                    let assister = getSpecificPlayer(atkTeam, 'kanat');
+                    if(Math.random() < 0.5) assister = getSpecificPlayer(atkTeam, 'orta');
+                    logMatch(`${assister.name} harika bir pasla savunma arkasına sarkıttı! Tehlikeli bir atak gelişiyor!`, "highlight");
+                    updateBallTarget(atkTeam, 'forvet');
+                } else {
+                    matchState.zone = 'midfield'; matchState.ballTeam = defTeam;
+                    let defender = getSpecificPlayer(defTeam, 'defans');
+                    logMatch(`${defender.name} kritik bir müdahale ile topu uzaklaştırıyor. Nefes aldılar.`, "normal");
+                    updateBallTarget(defTeam, 'defans');
+                }
+            }
+                        else if (matchState.zone === 'chance') {
+                let shooter = getSpecificPlayer(atkTeam, 'forvet');
+                let gk = getSpecificPlayer(defTeam, 'kaleci');
+                
+                if(atkTeam === currentMatchObj.h) matchState.homeShots++; else matchState.awayShots++;
+
+                let shotQuality = (Math.random() * shooter.rating) + (atkPower * 0.2);
+                let saveQuality = (Math.random() * gk.rating * 1.2) + (defPower * 0.2);
+
+                // Animasyon: Top kalenin farklı köşelerine gitsin (Dinamik Y ekseni)
+                let goalY = (canvas2d.height / 2) + (Math.random() * 30 - 15); 
+                
+                if (shotQuality > saveQuality * 1.3) {
+                    pitchBall.tx = atkTeam === currentMatchObj.h ? canvas2d.width-5 : 5;
+                    pitchBall.ty = goalY; // Top kaleye köşeden veya ortadan girer
+                    
+                    logMatch(`⚽ GOOOOL! ${shooter.name} çok klas bir vuruşla kaleciyi avlıyor! İnanılmaz bir sevinç!`, "goal");
+                        if(atkTeam === currentMatchObj.h) matchState.homeScore++; else matchState.awayScore++;
+    document.getElementById('score-home').innerText = matchState.homeScore; 
+    document.getElementById('score-away').innerText = matchState.awayScore;
+    shooter.goals++; shooter.form = Math.min(10, shooter.form + 2);
+    
+    let assistTxt = "";
+    if(Math.random() > 0.5) { let ast = getSpecificPlayer(atkTeam, 'orta'); if(ast && ast.name !== shooter.name) { ast.assists++; assistTxt = ` (A: ${ast.name})`; } }
+    let goalDesc = `${shooter.name} (${matchState.minute}')${assistTxt}`;
+    if(atkTeam === currentMatchObj.h) matchState.liveScorers.h.push(goalDesc); else matchState.liveScorers.a.push(goalDesc);
+
+    matchState.zone = 'midfield'; matchState.ballTeam = defTeam;
+
+                } 
+                else if (shotQuality > saveQuality * 1.1) {
+                    pitchBall.tx = atkTeam === currentMatchObj.h ? canvas2d.width-5 : 5;
+                    pitchBall.ty = goalY;
+                    
+                    let randEvent = Math.random();
+                    if(randEvent < 0.4) {
+                        logMatch(`💥 DİREK! ${shooter.name} vuruyor, top direkten oyun alanına geri döndü! Şanssız an!`, "highlight");
+                        matchState.zone = 'attack';
+                    } else {
+                        logMatch(`🚨 Ağlara giden top! Hakem VAR'ı dinliyor...`, "foul");
+                        setTimeout(() => {
+                            if(!matchState.isPaused) {
+                                if(Math.random() > 0.5) {
+                                    logMatch(`📺 VAR KARARI: OFSAYT! Gol iptal ediliyor.`, "normal");
+                                    matchState.zone = 'midfield'; matchState.ballTeam = defTeam;
+                                } else {
+                                    logMatch(`⚽ GOOOOL! VAR onayladı! Nizami bir gol! ${shooter.name} seviniyor!`, "goal");
+                                    if(atkTeam === currentMatchObj.h) matchState.homeScore++; else matchState.awayScore++;
+                                    document.getElementById('score-home').innerText = matchState.homeScore; 
+                                    document.getElementById('score-away').innerText = matchState.awayScore;
+                                        shooter.goals++; 
+    let varGoalDesc = `${shooter.name} (${matchState.minute}')`;
+    if(atkTeam === currentMatchObj.h) matchState.liveScorers.h.push(varGoalDesc); else matchState.liveScorers.a.push(varGoalDesc);
+    matchState.zone = 'midfield'; matchState.ballTeam = defTeam;
+
+                                }
+                            }
+                        }, 1000);
+                    }
+                }
+                else if (shotQuality > saveQuality * 0.8) {
+                    pitchBall.tx = atkTeam === currentMatchObj.h ? canvas2d.width-15 : 15;
+                    pitchBall.ty = goalY; // Kaleci köşeden çıkarıyor animasyonu
+                    logMatch(`🧤 İNANILMAZ BİR KURTARIŞ! ${gk.name} kalesinde devleşti! Müthiş bir refleks.`, "highlight");
+                    if(Math.random() > 0.5) {
+                        logMatch(`Köşe vuruşu kullanacaklar...`, "normal");
+                        matchState.zone = 'attack'; 
+                    } else {
+                        matchState.zone = 'midfield'; matchState.ballTeam = defTeam;
+                    }
+                } 
+                else {
+                    // Animasyon: Top tamamen farklı bir noktaya, auta gidiyor
+                    pitchBall.tx = atkTeam === currentMatchObj.h ? canvas2d.width+20 : -20;
+                    pitchBall.ty = (canvas2d.height / 2) + (Math.random() > 0.5 ? 60 : -60);
+                    
+                    logMatch(`${shooter.name} çok kötü vurdu, top farklı şekilde auta çıkıyor. Tribünlerden uğultu var.`, "normal");
+                    matchState.zone = 'midfield'; matchState.ballTeam = defTeam;
+                }
+            }
+
+                        // KART SİSTEMİ
+            let cardRand = Math.random();
+            if(cardRand < 0.02) { // Kart çıkma ihtimalini biraz dengeledik
+                let foulPlayer = getSpecificPlayer(defTeam, ''); // Sadece defans değil, sahadaki rastgele biri seçilir
+                
+                // Direkt kırmızı kart ihtimali (Kart çıktığında %15 ihtimalle direkt kırmızı)
+                let isDirectRed = Math.random() < 0.15; 
+
+                if(isDirectRed) {
+                    foulPlayer.hasRedCard = true;
+                    logMatch(`🟥 DİREKT KIRMIZI KART! ${foulPlayer.name} (${defTeam}) çok sert bir müdahale yaptı ve oyundan atıldı!`, "foul");
+                    init2DEngine(); // Saha dizilişini güncelle (kırmızı yiyen çıksın)
+                } else {
+                    foulPlayer.yellowCards = (foulPlayer.yellowCards || 0) + 1;
+                    if(foulPlayer.yellowCards >= 2) {
+                        foulPlayer.hasRedCard = true;
+                        logMatch(`🟥 İKİNCİ SARI VE KIRMIZI! ${foulPlayer.name} (${defTeam}) oyundan atılıyor! Takımını yalnız bıraktı.`, "foul");
+                        init2DEngine(); 
+                    } else {
+                        logMatch(`🟨 Hakem sarı kartını ${foulPlayer.name} (${defTeam}) için kullanıyor.`, "foul");
+                    }
+                }
+            }
+
+            updateMatchStatsUI();
+
+            if(matchState.minute >= 90) {
+                clearInterval(matchInterval);
+                if(animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
+                logMatch(`Hakem son düdüğü çalıyor! Maç Sonucu: ${currentMatchObj.h} ${matchState.homeScore} - ${matchState.awayScore} ${currentMatchObj.a}`, "highlight");
+                document.getElementById('btn-sub').classList.add('hidden');
+                document.getElementById('btn-finish-match').classList.remove('hidden');
+                document.getElementById('sub-panel').style.display = "none";
+            }
+        }, 1000);
+    }
+
+    // ZORUNLU SAKATLIK EKRANINI AÇAN FONKSİYON
+function forceInjurySub() {
+    matchState.isPaused = true;
+    matchState.injuryPending = true;
+    let panel = document.getElementById('sub-panel');
+    document.getElementById('sub-title').innerText = "⚠️ ZORUNLU DEĞİŞİKLİK (Sakatlık)";
+    document.getElementById('btn-continue-match').disabled = true;
+    panel.style.display = "block";
+}
+
+// LİSTELERİ DOLDURMA YARDIMCI FONKSİYONU
+// LİSTELERİ DOLDURMA YARDIMCI FONKSİYONU (Kondisyon Göstergeli)
+function populateSubSelects() {
+    let outSelect = document.getElementById('sub-out');
+    let inSelect = document.getElementById('sub-in');
+    outSelect.innerHTML = '<option value="">Çıkan Oyuncu Seç</option>';
+    inSelect.innerHTML = '<option value="">Giren Oyuncu Seç</option>';
+    
+    let team = teamsDB[myTeamKey];
+    team.players.forEach(p => {
+        // ÇIKAN OYUNCULAR (Sahadaki oyuncular ve anlık yorgunlukları)
+        if (p.isStarting && !p.hasRedCard) {
+            let injuredIcon = p.isInjured ? ' 🚑' : '';
+            outSelect.innerHTML += `<option value="${p.name}">${p.name} (${p.pos.split(',')[0]}) - Kond: %${Math.floor(p.condition)}${injuredIcon}</option>`;
+        }
+        // GİREN OYUNCULAR (Yedekler)
+        if (!p.isStarting && !p.isInjured && !p.hasRedCard) {
+            inSelect.innerHTML += `<option value="${p.name}">${p.name} (${p.pos.split(',')[0]}) - Kond: %${Math.floor(p.condition)}</option>`;
+        }
+    });
+}
+
+
+        function closeMatchModal() {
+        document.getElementById('match-modal').classList.remove('active');
+        simulateAndAdvanceWeek(); 
+    }
+    function generateTransferRumor() {
+        let allTeams = Object.keys(teamsDB); let t1 = allTeams[Math.floor(Math.random()*allTeams.length)]; let t2 = allTeams[Math.floor(Math.random()*allTeams.length)];
+        if(t1 !== t2 && teamsDB[t1].players.length > 0) {
+            let p = teamsDB[t1].players[Math.floor(Math.random()*teamsDB[t1].players.length)];
+            logSocial(`🗣️ SÖYLENTİ: ${t2} kulübünün, ${t1} forması giyen ${p.name} ile ilgilendiği iddia ediliyor.`, true);
+        }
+    }
+
+       function simulateAndAdvanceWeek() {
+        let weekMatches = fixture[currentWeek - 1];
+        weeklyResultsHTML = ""; // Her hafta başı tabloyu sıfırla
+        
+        weekMatches.forEach(match => {
+            let hGoals = 0, aGoals = 0;
+            let hScorersList = []; let aScorersList = []; // Maç özetindeki golcüler
+
+            // Golcü ve Asistçi belirleme yardımcı fonksiyonları
+            const getScorer = (teamKey) => {
+                let active = teamsDB[teamKey].players.filter(p => p.isStarting && !p.pos.includes('kaleci'));
+                if(active.length === 0) active = teamsDB[teamKey].players.filter(p => !p.pos.includes('kaleci'));
+                if(active.length === 0) return null;
+                let forvetler = active.filter(p => p.pos.includes('forvet'));
+                return (forvetler.length > 0 && Math.random() > 0.4) ? forvetler[Math.floor(Math.random()*forvetler.length)] : active[Math.floor(Math.random()*active.length)];
+            };
+            const getAssister = (teamKey, scorerName) => {
+                let active = teamsDB[teamKey].players.filter(p => p.isStarting && p.name !== scorerName && !p.pos.includes('kaleci'));
+                if(active.length === 0) active = teamsDB[teamKey].players.filter(p => p.name !== scorerName);
+                if(active.length === 0) return null;
+                let ortasaha = active.filter(p => p.pos.includes('orta') || p.pos.includes('kanat'));
+                return (ortasaha.length > 0 && Math.random() > 0.4) ? ortasaha[Math.floor(Math.random()*ortasaha.length)] : active[Math.floor(Math.random()*active.length)];
+            };
+
+            if(!isBayWeek && match.h === currentMatchObj.h && match.a === currentMatchObj.a) {
+                hGoals = matchState.homeScore; aGoals = matchState.awayScore;
+                if(match.h === myTeamKey) teamsDB[myTeamKey].budget += 100000; 
+                if(hGoals > aGoals && match.h === myTeamKey) { teamsDB[myTeamKey].budget += 400000; logSocial("TFF'den galibiyet primi: 500B €", false); }
+                else if(hGoals < aGoals && match.a === myTeamKey) { teamsDB[myTeamKey].budget += 400000; logSocial("TFF'den galibiyet primi: 500B €", false); }
+                else if (hGoals === aGoals && (match.h === myTeamKey || match.a === myTeamKey)) { teamsDB[myTeamKey].budget += 150000; logSocial("TFF'den beraberlik primi: 200B €", false); }
+                
+                // YALNIZCA CANLI MAÇTAKİ GOLCÜLERİ AL
+                hScorersList = matchState.liveScorers.h ? [...matchState.liveScorers.h] : [];
+                aScorersList = matchState.liveScorers.a ? [...matchState.liveScorers.a] : [];
+
+            } else {
+                // DİĞER (SİMÜLE EDİLEN) MAÇLAR
+                let hP = calculateTeamPower(match.h); let aP = calculateTeamPower(match.a);
+                let momentumH = Math.random() * 0.4 + 0.8; 
+                let momentumA = Math.random() * 0.4 + 0.8;
+                let effectiveH = hP * momentumH; let effectiveA = aP * momentumA;
+                let powerRatio = effectiveH / effectiveA; 
+
+                hGoals = Math.round(Math.random() * 2.5 * powerRatio * 1.1);
+                aGoals = Math.round(Math.random() * 2.5 * (1 / powerRatio));
+                if(hGoals < 0) hGoals = 0; if(aGoals < 0) aGoals = 0;
+                
+                teamsDB[match.h].players.forEach(p => { if(p.isStarting) p.apps++; });
+                teamsDB[match.a].players.forEach(p => { if(p.isStarting) p.apps++; });
+                
+                // DİĞER MAÇLAR İÇİN RASTGELE GOLCÜ HESAPLA
+                for(let i=0; i<hGoals; i++) {
+                    let scorer = getScorer(match.h);
+                    if(scorer) {
+                        scorer.goals++;
+                        let txt = `${scorer.name} (${Math.floor(Math.random()*90)+1}')`;
+                        if(Math.random()>0.5) { let ast = getAssister(match.h, scorer.name); if(ast) { ast.assists++; txt += ` (A: ${ast.name})`; } }
+                        hScorersList.push(txt);
+                    }
+                }
+                for(let i=0; i<aGoals; i++) {
+                    let scorer = getScorer(match.a);
+                    if(scorer) {
+                        scorer.goals++;
+                        let txt = `${scorer.name} (${Math.floor(Math.random()*90)+1}')`;
+                        if(Math.random()>0.5) { let ast = getAssister(match.a, scorer.name); if(ast) { ast.assists++; txt += ` (A: ${ast.name})`; } }
+                        aScorersList.push(txt);
+                    }
+                }
+            }
+
+            // GOL YEMEYEN KALECİLER VE MAÇIN ADAMI
+            if(aGoals === 0) { let gk = teamsDB[match.h].players.find(p=>p.isStarting && p.pos.includes('kaleci')); if(gk) gk.cleanSheets++; }
+            if(hGoals === 0) { let gk = teamsDB[match.a].players.find(p=>p.isStarting && p.pos.includes('kaleci')); if(gk) gk.cleanSheets++; }
+            let allMatchPlayers = [...teamsDB[match.h].players.filter(p=>p.isStarting), ...teamsDB[match.a].players.filter(p=>p.isStarting)];
+            if(allMatchPlayers.length > 0) { let motm = allMatchPlayers[Math.floor(Math.random()*allMatchPlayers.length)]; motm.motm++; }
+
+            // HAFTANIN SONUÇLARI HTML'İNİ OLUŞTUR
+            let trStyle = (match.h === myTeamKey || match.a === myTeamKey) ? 'border-left: 3px solid var(--fm-primary); border-right: 3px solid var(--fm-primary);' : '';
+            weeklyResultsHTML += `
+                <div class="result-card" style="${trStyle}">
+                    <div class="result-header">
+                        <span style="color:#3498db; width: 40%; text-align: right;">${match.h}</span>
+                        <span style="color:white; font-size:16px; padding: 0 10px;">${hGoals} - ${aGoals}</span>
+                        <span style="color:#e74c3c; width: 40%; text-align: left;">${match.a}</span>
+                    </div>
+                    <div class="result-scorers">
+                        <div class="scorer-col text-left">${hScorersList.join('<br>')}</div>
+                        <div class="scorer-col" style="text-align:right;">${aScorersList.join('<br>')}</div>
+                    </div>
+                </div>`;
+            
+            league[match.h].p++; league[match.a].p++;
+            league[match.h].gf += hGoals; league[match.h].ga += aGoals;
+            league[match.a].gf += aGoals; league[match.a].ga += hGoals;
+
+            if(hGoals > aGoals) { league[match.h].w++; league[match.h].pts += 3; league[match.a].l++; }
+            else if (hGoals < aGoals) { league[match.a].w++; league[match.a].pts += 3; league[match.h].l++; }
+            else { league[match.h].d++; league[match.a].d++; league[match.h].pts++; league[match.a].pts++; }
+        });
+
+        // ESKİ OYUNCU KONDİSYON VE İYİLEŞTİRME MANTIĞI
+        Object.keys(teamsDB).forEach(tk => {
+            let facLevel = teamsDB[tk].facilityLevel || 1;
+            teamsDB[tk].players.forEach(p => {
+                if(p.isStarting) {
+                    if(tk !== myTeamKey) p.condition -= (10 + Math.floor(Math.random()*10)); 
+                    if(p.condition < 40) p.condition = 40;
+                    p.morale = Math.min(100, p.morale + 3);
+                } else {
+                    p.condition += (25 + (facLevel * 10)); 
+                    if(p.condition > 100) p.condition = 100;
+                    p.morale -= 6; p.formArrow = 'flat'; p.form = Math.max(3, p.form - 0.2);
+                    
+                    if(tk === myTeamKey && p.morale < 35 && Math.random() < 0.2) {
+                        logSocial(`⚠️ ${p.name} sürekli yedek kalmaktan şikayetçi. Menajeriyle görüşmek istiyor.`, false, true);
+                    }
+                }
+                p.hasRedCard = false; p.yellowCards = 0; 
+                if(p.isInjured) {
+                    if(p.injuryWeeks > 0) p.injuryWeeks--;
+                    if(p.injuryWeeks <= 0) {
+                        p.isInjured = false;
+                        p.injuryWeeks = 0; 
+                        p.condition = 75; 
+                    }
+                }
+                if(tk !== myTeamKey) { p.isStarting = false; delete p.currentSlot; delete p.slotIndex; }
+            });
+            if(tk !== myTeamKey) findBestFormationAndPick(tk);
+        });
+
+        if (currentWeek % 5 === 0) {
+            let sGelir = teamsDB[myTeamKey].facilityLevel * 500000; teamsDB[myTeamKey].budget += sGelir;
+            logSocial(`🤝 Sponsorluk Ödemesi: Tesislere bağlı reklam gelirinden kasaya ${formatValue(sGelir)} girdi.`, false, false);
+        }
+
+        // PRO: Aylık Finans ve Borç Ödeme Döngüsü (Her 4 Haftada Bir - 1 Ay)
+        if (currentWeek % 4 === 0) {
+            Object.keys(teamsDB).forEach(tk => {
+                let team = teamsDB[tk];
+                if (team.debt > 0) {
+                    // Borç varsa aylık 600B ödenir ve borçtan düşülür
+                    let payment = 600000;
+                    team.budget -= payment; // Kasadan çıkar
+                    team.debt -= payment;   // Borcu azalt
+                    
+                    if (team.debt < 0) team.debt = 0; // Borç eksiye düşmesin (Hata önleyici)
+
+                    if (tk === myTeamKey) {
+                        logSocial(`🏦 FİNANS: Kulüp borcu taksiti olarak kasadan ${formatValue(payment)} çıktı. Kalan Borç: ${formatValue(team.debt)}`);
+                    }
+                } else {
+                    let fixedExpense = 100000;
+                    team.budget -= fixedExpense;
+                    
+                    if (tk === myTeamKey) {
+                        logSocial(`🏢 FİNANS: Aylık stadyum ve personel sabit giderleri için kasadan ${formatValue(fixedExpense)} çıktı.`);
+                    }
+                }
+            });
+        }
+
+        if (currentWeek === 19 || currentWeek === 38) triggerTransferlimarka();
+
+        const isTransferWindow = (currentWeek >= 1 && currentWeek <= 3) || (currentWeek >= 18 && currentWeek <= 21);
+        if (isTransferWindow && Math.random() < 0.4) generateTransferRumor();
+
+        currentWeek++; setupNextWeek(); updateLeagueTable();
+        autoSaveGame(); 
+        showWeeklyResults(); 
+
+        if (isBayWeek) {
+            logSocial("Takım bu haftayı BAY geçti. Oyuncular dinlendi ve antrenman yaptı.");
+                    const isTransferWindow = (currentWeek >= 1 && currentWeek <= 3) || (currentWeek >= 18 && currentWeek <= 21);
+        if (isTransferWindow && Math.random() < 0.4) generateTransferRumor();
+
+        manageAIFacilities(); // YZ takımlarının tesislerini burada geliştirmesini sağla
+
+        currentWeek++; setupNextWeek(); updateLeagueTable();
+        autoSaveGame(); 
+        showWeeklyResults(); 
+
+            
+        }
+    }
+
+    function triggerTransferlimarka() {
+        logSocial("📢 TRANSFER SEZONU AÇILDI! Piyasa hareketli...", true);
+        let aiTeams = Object.keys(teamsDB).filter(t => t !== myTeamKey);
+        if(aiTeams.length >= 2) {
+            for(let i=0; i<2; i++) { 
+                let buyer = aiTeams[Math.floor(Math.random()*aiTeams.length)];
+                let seller = aiTeams[Math.floor(Math.random()*aiTeams.length)];
+                if(buyer !== seller) {
+                    let eligiblePlayers = teamsDB[seller].players.filter(p => p.valNum > 1000000 && p.valNum < 15000000);
+                    if(eligiblePlayers.length > 0) {
+                        let transferredPlayer = eligiblePlayers[Math.floor(Math.random()*eligiblePlayers.length)];
+                        let pIndex = teamsDB[seller].players.indexOf(transferredPlayer);
+                        teamsDB[seller].players.splice(pIndex, 1); teamsDB[buyer].players.push(transferredPlayer);
+                        logSocial(`📰 RAKİP TRANSFER: ${buyer}, ${seller} takımından ${transferredPlayer.name}'yi kadrosuna kattı!`, true);
+                    }
+                }
+            }
+        }
+
+        // POTANSİYEL VE GELİŞİM GÜNCELLEMESİ (TÜM TAKIMLAR İÇİN)
+        let upgradedPlayers = [];
+        Object.keys(teamsDB).forEach(tk => {
+            teamsDB[tk].players.forEach(p => {
+                let oldRating = p.rating;
+                if (p.rating < p.potential && p.apps > 3) {
+                    p.rating += p.age < 23 ? 2 : 1; 
+                    if (p.rating > p.potential) p.rating = p.potential;
+                    p.valNum *= 1.25; // Piyasa fiyatı artışı
+                    if(tk === myTeamKey && p.rating > oldRating) upgradedPlayers.push(`${p.name} (+${p.rating - oldRating})`);
+                } 
+                else if (p.age > 33 && p.apps < 10) { p.rating -= 1; p.valNum *= 0.90; }
+                p.apps = 0; p.goals = 0; p.morale = 100;
+            });
+        });
+
+        if(upgradedPlayers.length > 0) logSocial(`📈 Tesislerden Rapor: Gelişim gösterenler -> ${upgradedPlayers.slice(0, 3).join(", ")}`);
+    }
+
+    function updateLeagueTable() {
+        const tbody = document.getElementById('league-table-body'); tbody.innerHTML = '';
+        let sortedTeams = Object.keys(league).sort((a, b) => {
+            if (league[b].pts !== league[a].pts) return league[b].pts - league[a].pts;
+            return (league[b].gf - league[b].ga) - (league[a].gf - league[a].ga);
+        });
+        sortedTeams.forEach((team, index) => {
+            let s = league[team]; let av = s.gf - s.ga;
+            let trStyle = team === myTeamKey ? 'background-color: rgba(142, 68, 173, 0.2); font-weight: bold; border-left: 3px solid var(--fm-primary);' : '';
+            tbody.innerHTML += `
+                <tr style="${trStyle}">
+                    <td class="text-left">${index + 1}. ${team}</td>
+                    <td>${s.p}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td>
+                    <td>${av > 0 ? '+'+av : av}</td>
+                    <td style="color:var(--fm-accent); font-weight:bold; font-size:13px;">${s.pts}</td>
+                </tr>`;
+        });
+    }
+    function showWeeklyResults() {
+        document.getElementById('weekly-results-content').innerHTML = weeklyResultsHTML;
+        document.getElementById('weekly-results-modal').classList.add('active');
+    }
+
+    function closeWeeklyResults() {
+        document.getElementById('weekly-results-modal').classList.remove('active');
+        switchTab('home');
+    }
+
+// DURAKLATMA (PAUSE) FONKSİYONU
+function toggleSubPanel(isHalfTime = false) {
+    if (!matchState.isPaused && !isHalfTime) {
+        if (matchState.pausesLeft <= 0) {
+            alert("Maç içinde duraklatma hakkınız (3) bitti!");
+            return;
+        }
+        matchState.pausesLeft--; // Duraklatma hakkını düşür
+    }
+
+    matchState.isPaused = !matchState.isPaused;
+    let panel = document.getElementById('sub-panel');
+    let title = document.getElementById('sub-title');
+
+    if (matchState.isPaused) {
+        panel.style.display = "block";
+        if (isHalfTime) {
+            title.innerText = `Devre Arası (Kalan Değişiklik: ${matchState.subsLeft})`;
+            logMatch("Hakem ilk yarıyı bitiren düdüğü çalıyor. Devre Arası!", "highlight");
+        } else {
+            title.innerText = `Taktik Müdahale (Kalan Durma: ${matchState.pausesLeft} | Değişiklik: ${matchState.subsLeft})`;
+            logMatch("Oyun menajer tarafından duraklatıldı.", "normal");
+        }
+        populateSubSelects(); // Değişiklik listelerini doldur
+    } else {
+        panel.style.display = "none";
+        logMatch("Maç kaldığı yerden devam ediyor.", "normal");
+    }
+}
+
+// MAÇA DÖNME FONKSİYONU
+function resumeMatch() {
+    if (matchState.isPaused) {
+        toggleSubPanel(); // Paneli kapatır ve oyunu devam ettirir
+    }
+}
+
+// OYUNCU DEĞİŞTİRME FONKSİYONU
+function makeSubstitution() {
+    if (matchState.subsLeft <= 0) {
+        alert("Değişiklik hakkınız (5) doldu!");
+        return;
+    }
+
+    let outId = document.getElementById('sub-out').value;
+    let inId = document.getElementById('sub-in').value;
+    
+    if (!outId || !inId) {
+        alert("Lütfen giren ve çıkan oyuncuyu seçin!");
+        return;
+    }
+
+    let team = teamsDB[myTeamKey];
+    let pOut = team.players.find(p => p.name === outId);
+    let pIn = team.players.find(p => p.name === inId);
+
+    // Saha içi değişikliği uygula
+    pIn.currentSlot = pOut.currentSlot;
+    pIn.slotIndex = pOut.slotIndex;
+    pIn.isStarting = true;
+    pIn.apps++;
+    
+    pOut.isStarting = false;
+    delete pOut.currentSlot;
+    delete pOut.slotIndex;
+
+    matchState.subsLeft--; // Değişiklik hakkını düşür
+    
+    // UI Güncelle
+    document.getElementById('sub-title').innerText = `Taktik Müdahale (Kalan Durma: ${matchState.pausesLeft} | Değişiklik: ${matchState.subsLeft})`;
+    logMatch(`🔄 DEĞİŞİKLİK: Oyundan çıkan isim ${pOut.name}, yerine giren isim ${pIn.name}.`, "highlight");
+    
+    calculateTeamPower(myTeamKey);
+    init2DEngine(); // 2D Sahayı güncelle
+    populateSubSelects(); // Listeyi yenile
+}
+</script>
+</body>
+</html>
